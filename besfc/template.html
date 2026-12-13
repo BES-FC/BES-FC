@@ -1,10 +1,10 @@
 <meta charset="utf-8">
-<title>BES FC</title>
+<title>BES FC · Breathe Eat Sleep Football Community</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a fan club's home, loud on the pitch, warm in the words
+/* VOICE occasion: a fan community's home, loud on the pitch, warm in the words
    IDEA a matchday programme: club crest, the fixtures card, the manifesto on the back page
    PICTURE the scores board itself, big, five league tabs, results and fixtures
    COLOUR v9 (owner 2026-12-13): brand purple + lime, pink, sky accents; each league has its own colour; club pages use club colours
@@ -284,6 +284,7 @@ tbody tr:first-child td{font-weight:800;color:var(--lg)}
 /* mission + values */
 .mission{background:radial-gradient(70% 90% at 0% 100%,rgba(123,47,247,.6),transparent 60%),radial-gradient(50% 60% at 100% 0%,rgba(24,197,255,.3),transparent 60%),var(--band)}
 .quote{border-left-color:var(--lime)}
+.mission .kicker{display:inline-block;margin:12px 0 0;background:var(--lime);color:#12061f;font:800 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
 .pillar{border:0;padding:22px;border-radius:18px;color:#12061f;box-shadow:var(--shadow)}
 .pillar p{color:#2b1f3a}
 .pillar:nth-child(1){background:var(--lime)}
@@ -312,7 +313,7 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
   <div class="crest"><img src="__LOGO__" alt="BES FC logo: a purple football with the words Breathe Eat Sleep Football"></div>
   <div>
     <h1>Breathe. Eat. Sleep. Football.</h1>
-    <p>BES FC is a club for the fans: one community for every supporter, whatever shirt you wear. Scores from the leagues we live for, and clothing that tells the story of what we do between matchdays.</p>
+    <p>BES FC is the Breathe Eat Sleep Football Community: one home for every supporter, whatever shirt you wear. Scores from the leagues we live for, and clothing that tells the story of what we do between matchdays.</p>
     <a class="cta" href="#scores">See this week's scores</a>
   </div>
   <div class="topstory" id="topstory"></div>
@@ -335,6 +336,7 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
 <section class="mission band" id="mission"><div class="wrap">
   <div>
     <h2>Our mission</h2>
+    <p class="kicker">Breathe Eat Sleep Football Community</p>
     <p class="big">To create a community within the soccer fans community where we can all come together, with or without repping our favourite team merchandise.</p>
   </div>
   <div>
@@ -357,7 +359,7 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
 </main>
 <div class="clubv" id="clubv"></div>
 <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Story"><div class="rsheet" id="rsheet"></div></div>
-<footer class="band"><div class="wrap"><span class="disp" style="font-size:24px">BES FC · Breathe Eat Sleep Football Club</span><span style="font-size:14px">Scores data: <a href="https://www.thesportsdb.com">TheSportsDB</a></span></div></footer>
+<footer class="band"><div class="wrap"><span class="disp" style="font-size:24px">BES FC · Breathe Eat Sleep Football Community</span><span style="font-size:14px">Scores data: <a href="https://www.thesportsdb.com">TheSportsDB</a></span></div></footer>
 
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="teams">__TEAMS__</script>
@@ -506,7 +508,7 @@ const openClub=id=>{const t=T[id];if(!t){document.body.classList.remove('club');
     </aside></div></section>`;
   document.body.classList.add('club');document.title=n+' · BES FC';window.scrollTo(0,0);return true};
 clubv.addEventListener('change',e=>{if(e.target.id==='cswitch'&&e.target.value)location.hash='club-'+e.target.value});
-const route=()=>{const sm=/^#story-([a-f0-9]+)$/.exec(location.hash);if(sm){if(openStory(sm[1]))return}else{closeStory();prevHash=location.hash}if(sm)return;const m=/^#club-(\d+)$/.exec(location.hash);if(m&&openClub(m[1]))return;if(document.body.classList.contains('club')){document.body.classList.remove('club');document.title='BES FC';const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}};
+const route=()=>{const sm=/^#story-([a-f0-9]+)$/.exec(location.hash);if(sm){if(openStory(sm[1]))return}else{closeStory();prevHash=location.hash}if(sm)return;const m=/^#club-(\d+)$/.exec(location.hash);if(m&&openClub(m[1]))return;if(document.body.classList.contains('club')){document.body.classList.remove('club');document.title='BES FC · Breathe Eat Sleep Football Community';const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}};
 window.addEventListener('hashchange',route);
 clubv.addEventListener('click',e=>{if(e.target.closest('#cfollow')){const m=/^#club-(\d+)$/.exec(location.hash);const t=m&&T[m[1]];if(t){toggle(t.strTeam);openClub(m[1])}}});
 renderPick();renderMine();show(start);renderNews();renderTop();route();

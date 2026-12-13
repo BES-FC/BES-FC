@@ -1,4 +1,4 @@
-# BES FC — Breathe Eat Sleep Football Club
+# BES FC — Breathe Eat Sleep Football Community
 
 Fan site with live scores and news for MLS, Premier League, La Liga, Bundesliga and Serie A.
 
