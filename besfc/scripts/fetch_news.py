@@ -43,11 +43,18 @@ for src,lang,u in FEEDS:
         hay=norm(title+" "+desc[:300])
         tagged=[n for n,rx in pats if rx.search(hay)]
         key=link.split("?")[0]
+        img=None
+        MR="{http://search.yahoo.com/mrss/}"
+        cands=[e.get("url") for e in it.findall(MR+"content")]+[e.get("url") for e in it.findall(MR+"thumbnail")]+[e.get("url") for e in it.findall("enclosure") if (e.get("type") or "image").startswith("image")]
+        for c in cands:
+            if c and re.match(r"^https?://[^\s\"'<>]+$",c) and not re.search(r"_150x0\.",c): img=c.replace("http://","https://",1); break
+        if img:
+            img=re.sub(r"/ace/standard/\d+/","/ace/standard/800/",img)   # BBC: larger rendition
         if key in items: continue
         summ=re.sub(r"\s+"," ",html.unescape(desc)).strip()
         if len(summ)>320: summ=summ[:317].rsplit(" ",1)[0]+"…"
         if summ.lower()==title.lower(): summ=""
-        items[key]={"title":title,"link":link,"source":src,"lang":lang,"ts":ts,"teams":tagged,"rumour":bool(RUMOUR.search(title)),"summary":summ,"id":hashlib.sha1(key.encode()).hexdigest()[:10]}
+        items[key]={"title":title,"link":link,"source":src,"lang":lang,"ts":ts,"teams":tagged,"rumour":bool(RUMOUR.search(title)),"summary":summ,"img":img,"id":hashlib.sha1(key.encode()).hexdigest()[:10]}
 news=sorted(items.values(),key=lambda a:a["ts"] or "",reverse=True)
 # drop items older than 7 days
 cut=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
