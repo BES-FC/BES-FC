@@ -292,6 +292,14 @@ tbody tr:first-child td{font-weight:800;color:var(--lg)}
 footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(90deg,var(--pur),var(--pink),var(--lime)) 1}
 @media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "t" "s";row-gap:24px}.ts{transform:none;aspect-ratio:16/11}}
 @media(max-width:480px){nav .links{gap:12px;margin-left:0;width:100%;justify-content:space-between}nav a{font-size:14px}}
+.xtra{display:none}.xtra.open{display:block}
+.xtra.open .cas{animation:cas .35s ease-out both;animation-delay:calc(var(--i)*60ms)}
+@keyframes cas{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.smore{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;font:700 15px Inter,sans-serif;border:2px dashed color-mix(in srgb,var(--lg) 55%,var(--line));background:transparent;color:var(--lg);border-radius:12px;padding:10px 16px;cursor:pointer;min-height:44px;transition:background .15s,color .15s}
+.smore::after{content:"▾";transition:transform .2s}
+.smore[aria-expanded=true]::after{transform:rotate(180deg)}
+.smore:hover{background:var(--lg);color:#fff;border-style:solid;border-color:var(--lg)}
+.smore:focus-visible{outline:3px solid var(--lg);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -309,7 +317,7 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
 <section class="trend band" aria-label="Trending stories"><div class="wrap"><div class="trend-head"><span class="live"><i></i>Live</span><h2>Trending now</h2></div><div class="trow" id="trend"></div></div></section>
 
 <section class="band" id="scores"><div class="wrap">
-  <div class="board-head"><h2>Scores and fixtures</h2><span class="upd" id="upd"></span></div>
+  <div class="board-head"><h2>Scores and Fixtures</h2><span class="upd" id="upd"></span></div>
   <div class="mine" id="mine-box"><div class="mine-head"><h3>My teams</h3><label><span class="sr" hidden>Follow a team</span><select id="pick" aria-label="Follow a team"></select></label></div><div id="mine"></div></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="board"></div>
@@ -368,7 +376,12 @@ const crest=(id,n)=>{const tt=(window.__T||{})[id];return tt&&tt.badge&&/^data:i
 const card=e=>{const t=when(e),h=+e.intHomeScore,a=+e.intAwayScore,f=done(e);
   const mid=f?`<div class="sc">${esc(e.intHomeScore)} – ${esc(e.intAwayScore)}<small>${esc(e.strStatus&&e.strStatus!=='Match Finished'?e.strStatus:'FT')}</small></div>`:`<div class="ko">${t?esc(timeFmt.format(t)):'TBC'}</div>`;
   return `<div class="m"><div class="t${f&&h>a?' win':''}">${crest(e.idHomeTeam,e.strHomeTeam)}<a class="tlink" href="#club-${esc(e.idHomeTeam)}">${esc(e.strHomeTeam)}</a>${star(e.strHomeTeam)}</div>${mid}<div class="t away${f&&a>h?' win':''}">${star(e.strAwayTeam)}<a class="tlink" href="#club-${esc(e.idAwayTeam)}">${esc(e.strAwayTeam)}</a>${crest(e.idAwayTeam,e.strAwayTeam)}</div></div>`};
-const group=(list,desc)=>{if(!list.length)return '';const s=[...list].sort((x,y)=>((when(x)||0)-(when(y)||0))*(desc?-1:1));let out='',last='';for(const e of s){const t=when(e),d=t?dayFmt.format(t):'Date to be confirmed';if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}out+=card(e)}return out};
+const SHOW=4;const openCols=new Set();
+const group=(list,desc,key)=>{if(!list.length)return '';const s=[...list].sort((x,y)=>((when(x)||0)-(when(y)||0))*(desc?-1:1));const lim=key?SHOW:s.length;let out='',more='',last='',k=0;
+  s.forEach((e,i)=>{const t=when(e),d=t?dayFmt.format(t):'Date to be confirmed';let h='';if(d!==last){h=`<div class="day">${esc(d)}</div>`;last=d}
+    if(i<lim)out+=h+card(e);else more+=`<div class="cas" style="--i:${k++}">${h}${card(e)}</div>`});
+  if(!more)return out;const open=openCols.has(key),n=s.length-lim,what=(desc?'result':'fixture')+(n===1?'':'s');
+  return out+`<div class="xtra${open?' open':''}" id="x-${esc(key)}">${more}</div><button class="smore" data-k="${esc(key)}" aria-expanded="${open}" aria-controls="x-${esc(key)}" data-n="${n}" data-w="${what}">${open?'Show less':`Show ${n} more ${what}`}</button>`};
 const tabs=document.getElementById('tabs'),board=document.getElementById('board');
 const u=new Date(D.updated);document.getElementById('upd').textContent=isNaN(u)?'':'Updated '+dayFmt.format(u)+', '+timeFmt.format(u);
 tabs.innerHTML=D.leagues.map((l,i)=>`<button role="tab" id="tab-${i}" aria-selected="false" data-i="${i}" style="--lg2:${{'MLS':'#0a72e8','Premier League':'#7b2ff7','La Liga':'#ff6a00','Bundesliga':'#e30613','Serie A':'#0090d0'}[l.name]||'#7b2ff7'}">${esc(l.name)}</button>`).join('');
@@ -376,7 +389,7 @@ const LC={'MLS':'#0a72e8','Premier League':'#7b2ff7','La Liga':'#ff6a00','Bundes
 let cur=0;const show=i=>{cur=i;const l=D.leagues[i];document.getElementById('scores').style.setProperty('--lg',LC[l.name]||'#7b2ff7');[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
   const res=l.events.filter(done),fix=l.events.filter(e=>!done(e));
   const tbl=l.table&&l.table.length?`<div class="col tbl"><h3>Top of the table</h3><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${l.table.map(r=>`<tr><td>${esc(r.rank)}</td><td>${esc(r.team)}</td><td>${esc(r.played)}</td><td>${esc(r.gd)}</td><td><b>${esc(r.pts)}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Top five shown on the free data plan.</p></div>`:'';
-  board.innerHTML=`<div class="cols${tbl?'':' notable'}"><div class="col"><h3>Latest results</h3>${group(res,true)||'<div class="empty">No results in the past week.</div>'}</div><div class="col"><h3>Coming up</h3>${group(fix,false)||'<div class="empty">No fixtures scheduled in the next week.</div>'}</div>${tbl}</div>`;
+  board.innerHTML=`<div class="cols${tbl?'':' notable'}"><div class="col"><h3>Latest results</h3>${group(res,true,l.id+'-r')||'<div class="empty">No results in the past week.</div>'}</div><div class="col"><h3>Coming up</h3>${group(fix,false,l.id+'-f')||'<div class="empty">No fixtures scheduled in the next week.</div>'}</div>${tbl}</div>`;
   try{localStorage.setItem('besfc-tab',i)}catch(e){}};
 const teamLeague={};D.leagues.forEach(l=>l.events.forEach(e=>{teamLeague[e.strHomeTeam]=l.name;teamLeague[e.strAwayTeam]=l.name}));
 const pick=document.getElementById('pick');
@@ -389,6 +402,8 @@ const toggle=n=>{favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];saveFav
 pick.addEventListener('change',()=>{if(pick.value&&!favs.includes(pick.value))toggle(pick.value);pick.value=''});
 document.addEventListener('click',e=>{const st=e.target.closest('.star');if(st){toggle(st.dataset.team);return}const rm=e.target.closest('[data-rm]');if(rm)toggle(rm.dataset.rm)});
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+board.addEventListener('click',e=>{const b=e.target.closest('.smore');if(!b)return;const k=b.dataset.k,x=document.getElementById('x-'+k);if(!x)return;const open=!openCols.has(k);open?openCols.add(k):openCols.delete(k);
+  x.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'Show less':`Show ${b.dataset.n} more ${b.dataset.w}`;if(!open){const c=b.closest('.col');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}});
 tabs.addEventListener('keydown',e=>{const n=D.leagues.length,c=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const k=(c+(e.key==='ArrowRight'?1:n-1))%n;show(k);tabs.children[k].focus()}});
 let start=0;try{const s=+localStorage.getItem('besfc-tab');if(s>=0&&s<D.leagues.length)start=s}catch(e){}
 
