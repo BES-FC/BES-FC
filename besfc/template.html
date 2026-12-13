@@ -300,6 +300,9 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
 .smore[aria-expanded=true]::after{transform:rotate(180deg)}
 .smore:hover{background:var(--lg);color:#fff;border-style:solid;border-color:var(--lg)}
 .smore:focus-visible{outline:3px solid var(--lg);outline-offset:2px}
+.m>.sc.lv{background:var(--pink)}
+.m>.sc.lv small{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff}
+.m>.sc.lv small i{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -374,7 +377,7 @@ const saveFavs=()=>{try{localStorage.setItem('besfc-favs',JSON.stringify(favs))}
 const star=n=>{const on=favs.includes(n);return `<button class="star" aria-pressed="${on}" data-team="${esc(n)}" title="${on?'Unfollow':'Follow'} ${esc(n)}" aria-label="${on?'Unfollow':'Follow'} ${esc(n)}">${on?'★':'☆'}</button>`};
 const crest=(id,n)=>{const tt=(window.__T||{})[id];return tt&&tt.badge&&/^data:image\/png;base64,/.test(tt.badge)?`<img class="tb" src="${tt.badge}" alt="">`:`<span class="ini" aria-hidden="true">${esc(ini(n))}</span>`};
 const card=e=>{const t=when(e),h=+e.intHomeScore,a=+e.intAwayScore,f=done(e);
-  const mid=f?`<div class="sc">${esc(e.intHomeScore)} – ${esc(e.intAwayScore)}<small>${esc(e.strStatus&&e.strStatus!=='Match Finished'?e.strStatus:'FT')}</small></div>`:`<div class="ko">${t?esc(timeFmt.format(t)):'TBC'}</div>`;
+  const lv=/^(1H|2H|HT|ET|BT|P|LIVE|INT)$/i.test(e.strStatus||'');const mid=f?`<div class="sc${lv?' lv':''}">${esc(e.intHomeScore)} – ${esc(e.intAwayScore)}<small>${lv?'<i></i>':''}${esc(e.strStatus&&e.strStatus!=='Match Finished'?(/^HT$/i.test(e.strStatus)?'HT':/^(1H|2H)$/i.test(e.strStatus)?'LIVE':e.strStatus):'FT')}</small></div>`:`<div class="ko">${t?esc(timeFmt.format(t)):'TBC'}</div>`;
   return `<div class="m"><div class="t${f&&h>a?' win':''}">${crest(e.idHomeTeam,e.strHomeTeam)}<a class="tlink" href="#club-${esc(e.idHomeTeam)}">${esc(e.strHomeTeam)}</a>${star(e.strHomeTeam)}</div>${mid}<div class="t away${f&&a>h?' win':''}">${star(e.strAwayTeam)}<a class="tlink" href="#club-${esc(e.idAwayTeam)}">${esc(e.strAwayTeam)}</a>${crest(e.idAwayTeam,e.strAwayTeam)}</div></div>`};
 const SHOW=4;const openCols=new Set();
 const group=(list,desc,key)=>{if(!list.length)return '';const s=[...list].sort((x,y)=>((when(x)||0)-(when(y)||0))*(desc?-1:1));const lim=key?SHOW:s.length;let out='',more='',last='',k=0;
@@ -515,6 +518,14 @@ const applyLive=j=>{if(!j||!Array.isArray(j.leagues)||!j.leagues.length)return;c
   setUpd();if(document.activeElement!==pick)renderPick();renderMine();show(cur);renderNews();renderTop()};
 const poll=async()=>{if(document.hidden||!/^https?:$/.test(location.protocol))return;try{const r=await fetch('live.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyLive(await r.json())}catch(e){}};
 try{D.newsAt=JSON.parse(document.getElementById('data').textContent).newsAt}catch(e){}
-setInterval(poll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+// Live scores straight from TheSportsDB while a match is on: only leagues with an unfinished match that kicked off in the last 12 hours (or starts within 10 minutes) are polled.
+const LIVEW=12*3600e3;
+const liveTick=async()=>{if(document.hidden)return;const now=Date.now();let changed=false;
+  for(const l of D.leagues){const on=l.events.filter(e=>{const t=when(e);return t&&now-t<LIVEW&&t-now<10*60e3&&!/^(FT|AET|PEN|Match Finished|Postponed|Cancelled|CANC|PST|ABD|AWD|WO)$/i.test(e.strStatus||'')});if(!on.length)continue;
+    const days=[...new Set(on.map(e=>(e.strTimestamp||'').slice(0,10)).filter(Boolean))];
+    for(const d of days){try{const r=await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d=${d}&l=${encodeURIComponent(l.id)}&_=${Math.floor(now/60e3)}`);if(!r.ok)continue;const j=await r.json();
+      for(const x of (j.events||[])){const e=l.events.find(y=>y.idEvent===x.idEvent);if(!e)continue;for(const k of ['intHomeScore','intAwayScore','strStatus']){if((x[k]??null)!==(e[k]??null)){e[k]=x[k]??null;changed=true}}}}catch(err){}}}
+  if(changed){D.updated=new Date().toISOString().slice(0,19)+'Z';setUpd();renderMine();show(cur)}};
+setInterval(poll,60000);setInterval(liveTick,60000);setTimeout(liveTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();liveTick()}});
 }
 </script>
