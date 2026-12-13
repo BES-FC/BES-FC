@@ -1,0 +1,378 @@
+<meta charset="utf-8">
+<title>BES FC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a fan club's home, loud on the pitch, warm in the words
+   IDEA a matchday programme: club crest, the fixtures card, the manifesto on the back page
+   PICTURE the scores board itself, big, five league tabs, results and fixtures
+   COLOUR black and white (owner request); purple only in the logo; club pages use club colours
+   TYPE Anton (from the logo's condensed FOOTBALL) + Inter
+   LAYOUT laptop: purple band with crest left + mission headline, board full width under it; phone: crest, headline, board */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0a0a0a,#f5f5f5);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e6e6e6,#262626);--card:light-dark(#f6f6f6,#0f0f0f);--pur:var(--ink);--purd:#000000;--band:light-dark(#000000,#0b0b0b);--on:#ffffff;--acc:#ffc928}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--purd);color:var(--on);padding-block:10px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--purd);z-index:6}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--on);text-decoration:none}
+nav .brand img{width:34px;height:34px;background:#fff;border-radius:50%;padding:2px;object-fit:contain}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav a{color:var(--on);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{text-decoration:underline}
+.hero{background:var(--band);color:var(--on);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.crest{background:#fff;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;padding:12%;box-shadow:0 0 0 8px color-mix(in srgb,#fff 25%,transparent)}
+.crest img{width:100%;height:100%;object-fit:contain}
+.hero h1{font-size:clamp(40px,6vw,72px)}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:60ch;margin:14px 0 0}
+.cta{display:inline-block;margin-top:20px;background:#ffffff;color:#000000;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none}
+.board-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.board-head h2{font-size:clamp(32px,4vw,48px)}
+.upd{color:var(--soft);font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
+.tabs button{flex:none;font:600 15px Inter,sans-serif;border:2px solid var(--pur);background:transparent;color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+.cols.notable{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col h3{font-size:24px;margin-bottom:10px}
+.day{font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 6px}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.t{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:8px;font-weight:600;font-size:15px;line-height:1.25}
+.t.away{grid-template-columns:30px minmax(0,1fr) 30px;text-align:right}
+.t .tlink{overflow-wrap:break-word}
+.tb{width:30px;height:30px;object-fit:contain;display:block}
+.ini{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:12px Anton,sans-serif;letter-spacing:.03em}
+.t.win{font-weight:800}
+.sc{font-family:Anton,Impact,sans-serif;font-size:24px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.sc small{display:block;font:700 11px Inter,sans-serif;color:var(--soft);text-align:center}
+.ko{font:700 15px Inter,sans-serif;white-space:nowrap;text-align:center}
+.empty{color:var(--soft);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.mission{background:var(--band);color:var(--on)}
+.mission .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
+.mission h2{font-size:clamp(36px,5vw,60px)}
+.mission .big{font-size:clamp(19px,1.8vw,22px);font-weight:500;margin-top:16px}
+.mission p{margin:0 0 16px;max-width:65ch}
+.quote{border-left:4px solid #ffffff;padding-left:16px;font-style:italic}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.pillar{border-top:4px solid var(--pur);padding-top:14px}
+.pillar h3{font-size:26px;margin-bottom:6px}
+.pillar p{margin:0;color:var(--soft)}
+.mine{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:26px}
+.mine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mine-head h3{font-size:26px}
+.mine select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.fav{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.fav-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.fav-top b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px}
+.fav-top span{font-size:13px;color:var(--soft)}
+.lbl{font-size:12px;font-weight:700;color:var(--soft);margin:8px 0 4px}
+.fav .m{margin-bottom:4px}
+.fav .star{display:none}
+.fav .t{grid-template-columns:24px minmax(0,1fr)}
+.fav .t.away{grid-template-columns:minmax(0,1fr) 24px}
+.fav .tb,.fav .ini{width:24px;height:24px}
+.star{flex:none;border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--soft);width:30px;height:30px;border-radius:50%;padding:0}
+.star[aria-pressed=true]{color:var(--acc);text-shadow:0 0 1px #7a5a00}
+.star:hover{background:var(--line)}
+.rm{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font:600 13px Inter,sans-serif;padding:4px 10px;cursor:pointer;min-height:32px}
+.hint{color:var(--soft);margin:0}
+.clubv{display:none}
+body.club .clubv{display:block}
+body.club main.home{display:none}
+.chero{background:var(--c1);color:var(--c1i);padding-top:clamp(24px,4vw,48px);padding-bottom:0;overflow:hidden}
+.chero .wrap{display:block}
+.chero a.back{color:inherit;font-weight:600;font-size:15px}
+.cbadge{width:clamp(72px,9vw,104px);height:clamp(72px,9vw,104px);object-fit:contain;display:block;margin-top:16px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.fbadge{width:26px;height:26px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.chero h1{font-size:clamp(40px,6vw,72px)}
+.chero .nick{font-size:18px;opacity:.9;margin:0 0 18px}
+.chero .fbtn{font:700 16px Inter,sans-serif;border:2px solid var(--c1i);background:var(--c1i);color:var(--c1);border-radius:999px;padding:12px 20px;cursor:pointer;min-height:44px}
+.chero .fbtn[aria-pressed=true]{background:transparent;color:var(--c1i)}
+.scarf{height:clamp(200px,26vw,300px);position:relative}
+.scarf svg{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px;margin-bottom:28px}
+.facts div{border-top:4px solid var(--c1b);padding-top:10px}
+.facts dt{font-size:13px;color:var(--soft);font-weight:600}
+.facts dd{margin:2px 0 0;font-weight:700;font-size:17px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cgrid h3{font-size:24px;margin-bottom:10px}
+.links2 a{display:inline-block;margin:0 14px 8px 0;color:var(--ink);font-weight:600}
+.tlink{color:inherit;text-decoration:none}
+.tlink:hover{text-decoration:underline}
+@media(max-width:800px){.chero .wrap,.cgrid{grid-template-columns:minmax(0,1fr)}}
+.news-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.news-head h2{font-size:clamp(32px,4vw,48px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:600 14px Inter,sans-serif;border:2px solid var(--pur);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.nitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nmeta{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nitem a.h{color:var(--ink);font-weight:700;font-size:16px;line-height:1.35;text-decoration:none}
+.nitem a.h:hover{text-decoration:underline}
+.rtag{background:var(--ink);color:var(--bg);font-weight:800;font-size:11px;padding:2px 8px;border-radius:999px}
+.ttag .tb,.ttag .ini{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;font-size:7px}
+.ttag{font-size:12px;font-weight:600;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.more{margin-top:14px;font:700 15px Inter,sans-serif;border:2px solid var(--pur);background:transparent;color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px}
+.cbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+.cbar a.back{display:inline-flex;align-items:center;gap:6px;background:var(--c1i);color:var(--c1);font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;min-height:40px}
+.cbar select{font:600 15px Inter,sans-serif;padding:9px 12px;border-radius:999px;border:2px solid var(--c1i);background:transparent;color:var(--c1i);min-height:40px;max-width:100%}
+.cbar select option,.cbar select optgroup{color:#111;background:#fff}
+.cid{display:flex;align-items:center;gap:clamp(14px,2vw,24px);flex-wrap:wrap}
+.cid .cbadge{margin:0}
+.cid h1{margin:0}
+.cid .nick{margin:4px 0 0}
+.chero .fbtn{margin:0 0 0 auto}
+.scarfband{margin-top:clamp(18px,3vw,32px);margin-left:calc(-1*max(5vw,16px));margin-right:calc(-1*max(5vw,16px))}
+.scarfband svg{display:block;width:100%;height:auto}
+.cbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"news side";gap:clamp(20px,3vw,40px);align-items:start}
+.cnews{grid-area:news}.cside{grid-area:side;display:grid;gap:20px}
+.cnews h3,.cside h3{font-size:24px;margin-bottom:10px}
+.cnews .nlist{grid-template-columns:minmax(0,1fr)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box .m{background:var(--bg);margin-bottom:0}
+.frow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.frow:last-child{border-bottom:0}
+.frow span:first-child{color:var(--soft)}
+.frow span:last-child{font-weight:700;text-align:right}
+@media(max-width:800px){.cbody{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "news"}.chero .fbtn{margin:0}}
+.chero{position:relative;padding-bottom:clamp(28px,4vw,48px)!important}
+.hasphoto .chero{background-color:#000;background-image:var(--hbg);background-size:cover;background-position:center 60%;min-height:clamp(340px,44vw,520px);display:flex;flex-direction:column;justify-content:flex-end}
+.hasphoto .chero .wrap{width:100%}
+.hasphoto .cbar a.back{background:#fff;color:#000}
+.hasphoto .cbar select{border-color:#fff;color:#fff;background:rgba(0,0,0,.35)}
+.hasphoto .chero .fbtn{background:#fff;color:#000;border-color:#fff}
+.hasphoto .chero .fbtn[aria-pressed=true]{background:rgba(0,0,0,.35);color:#fff}
+.hasphoto .chero h1,.hasphoto .chero .nick{text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hasphoto .cbar{position:absolute;top:clamp(16px,3vw,32px);left:max(5vw,16px);right:max(5vw,16px)}
+.pcred{position:absolute;right:max(5vw,16px);bottom:14px;margin:0;font-size:11px;color:rgba(255,255,255,.8);max-width:60%;text-align:right}
+.pcred a{color:inherit}
+.cstripe{position:absolute;left:0;right:0;bottom:0;height:6px}
+@media(max-width:600px){.pcred{position:static;max-width:none;text-align:left;margin-top:14px}}
+.nsum{margin:0;color:var(--soft);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reader{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) 12px 24px}
+.reader[hidden]{display:none!important}
+.rsheet{background:var(--bg);color:var(--ink);width:min(720px,100%);border-radius:18px;padding:clamp(18px,3vw,32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.rclose{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font:700 14px Inter,sans-serif;padding:8px 14px;cursor:pointer;min-height:40px}
+.rsheet h2{font-size:clamp(28px,4vw,40px);margin:6px 0 14px}
+.rsheet .rsum{font-size:18px;line-height:1.6;margin:0 0 18px}
+.rgo{display:inline-block;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;padding:12px 18px;border-radius:999px;margin-bottom:18px}
+.rsec{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.rsec h3{font-size:20px;margin-bottom:8px}
+.rmore a{display:block;color:var(--ink);font-weight:600;text-decoration:none;padding:8px 0;border-bottom:1px solid var(--line)}
+.rmore a:hover{text-decoration:underline}
+body.noscroll{overflow:hidden}
+footer{background:var(--band);color:#fff;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:#fff}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .tbl{grid-column:1/-1}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.crest{max-width:180px}.cols,.cols.notable,.mission .wrap,.pillars{grid-template-columns:minmax(0,1fr)}nav .links{gap:12px}}
+.m{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h s" "a s";row-gap:6px}.m>.t:first-child{grid-area:h}.m>.t.away{grid-area:a;text-align:left}.m>.sc,.m>.ko{grid-area:s;padding-left:10px;border-left:1px solid var(--line)}.t.away>.tb,.t.away>.ini{order:-1}.t.away>.star{order:1}.t,.t.away{grid-template-columns:26px minmax(0,1fr) 30px;gap:8px}.tb,.ini{width:26px;height:26px}.ini{font-size:10px}.fav .t.away{grid-template-columns:24px minmax(0,1fr)}
+</style>
+
+<nav><div class="wrap"><a class="brand" href="#top"><img src="__LOGO__" alt="">BES FC</a><div class="links"><a href="#scores">Scores</a><a href="#news">News</a><a href="#mission">Mission</a><a href="#club">About BES FC</a></div></div></nav>
+
+<main class="home"><header class="hero band" id="top"><div class="wrap">
+  <div class="crest"><img src="__LOGO__" alt="BES FC logo: a purple football with the words Breathe Eat Sleep Football"></div>
+  <div>
+    <h1>Breathe. Eat. Sleep. Football.</h1>
+    <p>BES FC is a club for the fans: one community for every supporter, whatever shirt you wear. Scores from the leagues we live for, and clothing that tells the story of what we do between matchdays.</p>
+    <a class="cta" href="#scores">See this week's scores</a>
+  </div>
+</div></header>
+
+<section class="band" id="scores"><div class="wrap">
+  <div class="board-head"><h2>Scores and fixtures</h2><span class="upd" id="upd"></span></div>
+  <div class="mine" id="mine-box"><div class="mine-head"><h3>My teams</h3><label><span class="sr" hidden>Follow a team</span><select id="pick" aria-label="Follow a team"></select></label></div><div id="mine"></div></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="board"></div>
+  <p class="note">Times shown in your local time zone. Scores from TheSportsDB, refreshed daily, and may run a few minutes behind.</p>
+</div></section>
+
+<section class="band" id="news" style="background:var(--card)"><div class="wrap">
+  <div class="news-head"><h2>Latest headlines</h2><div class="chips" id="nchips"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="rumour">Rumours</button><button aria-pressed="false" data-f="mine">My teams</button><button aria-pressed="false" data-f="es">En español</button></div></div>
+  <div class="nlist" id="nlist"></div><button class="more" id="nmore" hidden>Show more headlines</button>
+  <p class="note">Headlines link to the original story on BBC Sport, Sky Sports, ESPN and Marca. Stories marked Rumour are transfer talk and not confirmed.</p>
+</div></section>
+<section class="mission band" id="mission"><div class="wrap">
+  <div>
+    <h2>Our mission</h2>
+    <p class="big">To create a community within the soccer fans community where we can all come together, with or without repping our favourite team merchandise.</p>
+  </div>
+  <div>
+    <p>We want to make a statement, a fashion statement, by telling the story of what we fans actually do while we wait for our team to play, week in, week out.</p>
+    <p class="quote">If we could get paid to watch soccer, it would be a saturated job market, with pay falling well below actual minimum wage.</p>
+    <p>The purpose of this movement is to engage true soccer fans and bring them together under one umbrella, leaving behind prejudice, racism and all the negatives tied to this beautiful sport.</p>
+    <p>We bring fans trendy, fashionable clothing that adds even more passion and enthusiasm, worn on its own or paired with your favourite team's merchandise.</p>
+  </div>
+</div></section>
+
+<section class="band" id="club"><div class="wrap">
+  <h2 class="disp" style="font-size:clamp(32px,4vw,48px);margin-bottom:22px">What BES FC stands for</h2>
+  <div class="pillars">
+    <div class="pillar"><h3>One umbrella</h3><p>Every fan is welcome, from every club and every league. Rivals on matchday, one community the rest of the week.</p></div>
+    <div class="pillar"><h3>No room for hate</h3><p>No prejudice and no racism. We keep the passion and leave the negatives out of the game we love.</p></div>
+    <div class="pillar"><h3>Wear the story</h3><p>Clothing made for fans who live it: wear it alone or with your team's colours.</p></div>
+  </div>
+</div></section>
+
+</main>
+<div class="clubv" id="clubv"></div>
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Story"><div class="rsheet" id="rsheet"></div></div>
+<footer class="band"><div class="wrap"><span class="disp" style="font-size:24px">BES FC · Breathe Eat Sleep Football Club</span><span style="font-size:14px">Scores data: <a href="https://www.thesportsdb.com">TheSportsDB</a></span></div></footer>
+
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="teams">__TEAMS__</script>
+<script type="application/json" id="news-data">__NEWS__</script>
+<script type="application/json" id="stad">__STAD__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);try{window.__T=JSON.parse(document.getElementById('teams').textContent||'{}')}catch(e){window.__T={}}try{D.news=JSON.parse(document.getElementById('news-data').textContent||'[]')}catch(e){D.news=[]}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>{const w=String(n||'').replace(/\b(FC|CF|SC|AFC|AC|SS|US|1\.|VfB|VfL|TSG|RB|SV|CD|RCD|UD|SD)\b/g,'').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,3)).toUpperCase()};
+const when=e=>{const t=e.strTimestamp?new Date(e.strTimestamp+(/Z|[+-]\d\d:?\d\d$/.test(e.strTimestamp)?'':'Z')):null;return t&&!isNaN(t)?t:null};
+const dayFmt=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
+const timeFmt=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+const done=e=>e.intHomeScore!==null&&e.intHomeScore!==''&&e.intAwayScore!==null&&e.intAwayScore!=='';
+let favs=[];try{favs=JSON.parse(localStorage.getItem('besfc-favs')||'[]')}catch(e){}if(!Array.isArray(favs))favs=[];
+const saveFavs=()=>{try{localStorage.setItem('besfc-favs',JSON.stringify(favs))}catch(e){}};
+const star=n=>{const on=favs.includes(n);return `<button class="star" aria-pressed="${on}" data-team="${esc(n)}" title="${on?'Unfollow':'Follow'} ${esc(n)}" aria-label="${on?'Unfollow':'Follow'} ${esc(n)}">${on?'★':'☆'}</button>`};
+const crest=(id,n)=>{const tt=(window.__T||{})[id];return tt&&tt.badge&&/^data:image\/png;base64,/.test(tt.badge)?`<img class="tb" src="${tt.badge}" alt="">`:`<span class="ini" aria-hidden="true">${esc(ini(n))}</span>`};
+const card=e=>{const t=when(e),h=+e.intHomeScore,a=+e.intAwayScore,f=done(e);
+  const mid=f?`<div class="sc">${esc(e.intHomeScore)} – ${esc(e.intAwayScore)}<small>${esc(e.strStatus&&e.strStatus!=='Match Finished'?e.strStatus:'FT')}</small></div>`:`<div class="ko">${t?esc(timeFmt.format(t)):'TBC'}</div>`;
+  return `<div class="m"><div class="t${f&&h>a?' win':''}">${crest(e.idHomeTeam,e.strHomeTeam)}<a class="tlink" href="#club-${esc(e.idHomeTeam)}">${esc(e.strHomeTeam)}</a>${star(e.strHomeTeam)}</div>${mid}<div class="t away${f&&a>h?' win':''}">${star(e.strAwayTeam)}<a class="tlink" href="#club-${esc(e.idAwayTeam)}">${esc(e.strAwayTeam)}</a>${crest(e.idAwayTeam,e.strAwayTeam)}</div></div>`};
+const group=(list,desc)=>{if(!list.length)return '';const s=[...list].sort((x,y)=>((when(x)||0)-(when(y)||0))*(desc?-1:1));let out='',last='';for(const e of s){const t=when(e),d=t?dayFmt.format(t):'Date to be confirmed';if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}out+=card(e)}return out};
+const tabs=document.getElementById('tabs'),board=document.getElementById('board');
+const u=new Date(D.updated);document.getElementById('upd').textContent=isNaN(u)?'':'Updated '+dayFmt.format(u)+', '+timeFmt.format(u);
+tabs.innerHTML=D.leagues.map((l,i)=>`<button role="tab" id="tab-${i}" aria-selected="false" data-i="${i}">${esc(l.name)}</button>`).join('');
+let cur=0;const show=i=>{cur=i;const l=D.leagues[i];[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+  const res=l.events.filter(done),fix=l.events.filter(e=>!done(e));
+  const tbl=l.table&&l.table.length?`<div class="col tbl"><h3>Top of the table</h3><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr></thead><tbody>${l.table.map(r=>`<tr><td>${esc(r.rank)}</td><td>${esc(r.team)}</td><td>${esc(r.played)}</td><td>${esc(r.gd)}</td><td><b>${esc(r.pts)}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Top five shown on the free data plan.</p></div>`:'';
+  board.innerHTML=`<div class="cols${tbl?'':' notable'}"><div class="col"><h3>Latest results</h3>${group(res,true)||'<div class="empty">No results in the past week.</div>'}</div><div class="col"><h3>Coming up</h3>${group(fix,false)||'<div class="empty">No fixtures scheduled in the next week.</div>'}</div>${tbl}</div>`;
+  try{localStorage.setItem('besfc-tab',i)}catch(e){}};
+const teamLeague={};D.leagues.forEach(l=>l.events.forEach(e=>{teamLeague[e.strHomeTeam]=l.name;teamLeague[e.strAwayTeam]=l.name}));
+const pick=document.getElementById('pick');
+const renderPick=()=>{pick.innerHTML='<option value="">+ Follow a team</option>'+D.leagues.map(l=>{const ts=[...new Set(l.events.flatMap(e=>[e.strHomeTeam,e.strAwayTeam]))].sort();return `<optgroup label="${esc(l.name)}">${ts.map(t=>`<option value="${esc(t)}"${favs.includes(t)?' disabled':''}>${esc(t)}</option>`).join('')}</optgroup>`}).join('')};
+const renderMine=()=>{const box=document.getElementById('mine');if(!favs.length){box.innerHTML='<p class="hint">Follow your teams to see their latest result and next match here. Pick a team above, or tap the star next to any team.</p>';return}
+  box.innerHTML='<div class="favs">'+favs.map(n=>{const ev=D.leagues.flatMap(l=>l.events).filter(e=>e.strHomeTeam===n||e.strAwayTeam===n);const last=ev.filter(done).sort((a,b)=>(when(b)||0)-(when(a)||0))[0],next=ev.filter(e=>!done(e)).sort((a,b)=>(when(a)||0)-(when(b)||0))[0];const lg=teamLeague[n]||'';
+  const nw=(D.news||[]).filter(a=>(a.teams||[]).includes(n)).slice(0,3);
+  return `<div class="fav"><div class="fav-top"><div><b>${(()=>{const tt=T[idOf[n]];return tt&&tt.badge&&/^data:image\/png;base64,/.test(tt.badge)?`<img class="fbadge" src="${tt.badge}" alt="">`:''})()}<a class="tlink" href="#club-${esc(idOf[n]||'')}">${esc(n)}</a></b> <span>${esc(lg)}</span></div><button class="rm" data-rm="${esc(n)}">Unfollow</button></div><div class="lbl">Last result</div>${last?card(last):'<p class="hint">No result in the past week.</p>'}<div class="lbl">Next match</div>${next?card(next):'<p class="hint">'+(lg==='MLS'?'Season over for this team, or no match this week.':'No match scheduled this week.')+'</p>'}${nw.length?'<div class="lbl">News</div>'+nw.map(a=>`<p style="margin:4px 0"><a href="#story-${esc(a.id||'')}" style="color:inherit">${esc(a.title)}</a> <span class="hint" style="font-size:13px">${esc(a.source)}</span></p>`).join(''):''}</div>`}).join('')+'</div>'};
+const toggle=n=>{favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];saveFavs();renderPick();renderMine();show(cur);if(typeof renderNews==='function')renderNews()};
+pick.addEventListener('change',()=>{if(pick.value&&!favs.includes(pick.value))toggle(pick.value);pick.value=''});
+document.addEventListener('click',e=>{const st=e.target.closest('.star');if(st){toggle(st.dataset.team);return}const rm=e.target.closest('[data-rm]');if(rm)toggle(rm.dataset.rm)});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+tabs.addEventListener('keydown',e=>{const n=D.leagues.length,c=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const k=(c+(e.key==='ArrowRight'?1:n-1))%n;show(k);tabs.children[k].focus()}});
+let start=0;try{const s=+localStorage.getItem('besfc-tab');if(s>=0&&s<D.leagues.length)start=s}catch(e){}
+
+const T=JSON.parse(document.getElementById('teams').textContent||'{}');let S={};try{S=JSON.parse(document.getElementById('stad').textContent||'{}')||{}}catch(e){}const idOf={};Object.values(T).forEach(t=>{idOf[t.strTeam]=t.idTeam});
+D.leagues.forEach(l=>l.events.forEach(e=>{if(e.idHomeTeam)idOf[e.strHomeTeam]=e.idHomeTeam;if(e.idAwayTeam)idOf[e.strAwayTeam]=e.idAwayTeam}));
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
+const lum=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const ink=c=>lum(c)>.4?'#111111':'#ffffff';
+const url=u=>{u=String(u||'').trim();if(!u)return null;u=u.replace(/^http:\/\//,'');if(!/^https:\/\//.test(u))u='https://'+u;return /^https:\/\/[\w.-]+\.[a-z]{2,}(\/[^\s"'<>]*)?$/i.test(u)?u:null};
+const FONT={A:'01110100011000111111100011000110001',B:'11110100011000111110100011000111110',C:'01110100011000010000100001000101110',D:'11110100011000110001100011000111110',E:'11111100001000011110100001000011111',F:'11111100001000011110100001000010000',G:'01110100011000010111100011000101111',H:'10001100011000111111100011000110001',I:'01110001000010000100001000010001110',J:'00111000100001000010000101001001100',K:'10001100101010011000101001001010001',L:'10000100001000010000100001000011111',M:'10001110111010110101100011000110001',N:'10001110011010110011100011000110001',O:'01110100011000110001100011000101110',P:'11110100011000111110100001000010000',Q:'01110100011000110001101011001001101',R:'11110100011000111110101001001010001',S:'01111100001000001110000010000111110',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',V:'10001100011000110001100010101000100',W:'10001100011000110101101011010101010',X:'10001100010101000100010101000110001',Y:'10001100010101000100001000010000100',Z:'11111000010001000100010001000011111','0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11111000100010000010000011000101110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100',' ':'00000000000000000000000000000000000','-':'00000000000000011111000000000000000','.':'00000000000000000000000000110001100','&':'01100100101010001000101011001001101'};
+const plain=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 .&-]/g,'');
+const scarf=(t,c1,c2,c3)=>{
+  const word=(()=>{let w=plain(t.strTeam);if(w.length>16)w=plain(t.strTeamShort||w.split(' ')[0]);return w.slice(0,16)})();
+  const tw=word.length*6-1,COLS=Math.max(150,tw+64),ROWS=27,FR=6;
+  const alt=c3&&c3.toLowerCase()!==c1.toLowerCase()&&c3.toLowerCase()!==c2.toLowerCase()?c3:c2;
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill(c1));
+  const set=(x,y,c)=>{if(x>=0&&x<COLS&&y>=0&&y<ROWS)g[y][x]=c};
+  for(let x=0;x<COLS;x++){set(x,0,c2);set(x,ROWS-1,c2);set(x,1,alt);set(x,ROWS-2,alt)}
+  // zigzag knit bands
+  for(let x=0;x<COLS;x++){const k=Math.abs((x%8)-4);for(let y=3;y<=6;y++){if(y-3===k||y-3===k-1)set(x,y,c2)}for(let y=20;y<=23;y++){if(23-y===k||23-y===k-1)set(x,y,c2)}}
+  // classic bar blocks at both ends
+  const bars=[c2,c1,alt,c1,c2];const bw=5;
+  [0,COLS-bars.length*bw].forEach(x0=>bars.forEach((c,i)=>{for(let x=x0+i*bw;x<x0+(i+1)*bw;x++)for(let y=2;y<ROWS-2;y++)set(x,y,c)}));
+  // team name, knitted
+  const tx=Math.floor((COLS-tw)/2),ty=10;
+  for(let x=tx-3;x<tx+tw+3;x++)for(let y=ty-2;y<ty+9;y++)set(x,y,c1);
+  [...word].forEach((ch,i)=>{const f=FONT[ch]||FONT[' '];for(let r=0;r<7;r++)for(let c=0;c<5;c++)if(f[r*5+c]==='1')set(tx+i*6+c,ty+r,c2)});
+  // small diamonds either side of the name
+  [[tx-12],[tx+tw+11]].forEach(([cx])=>{for(let dy=-3;dy<=3;dy++){const w=3-Math.abs(dy);for(let dx=-w;dx<=w;dx++)set(cx+dx,13+dy,alt)}});
+  let rects='';for(let y=0;y<ROWS;y++){let x=0;while(x<COLS){const c=g[y][x];let e=x;while(e<COLS&&g[y][e]===c)e++;rects+=`<rect x="${x}" y="${y+FR}" width="${e-x}" height="1.02" fill="${c}"/>`;x=e}}
+  let fr='';for(let x=0.5;x<COLS;x+=1.5){const c=(Math.floor(x/1.5)%2)?c1:c2;fr+=`<path d="M${x} ${FR} q-.3 ${FR*.55} 0 ${FR-.3}" stroke="${c}" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M${x} ${FR+ROWS} q.3 ${FR*.55} 0 ${FR-.3}" stroke="${c}" stroke-width=".9" fill="none" stroke-linecap="round"/>`}
+  const H=ROWS+FR*2;
+  return `<svg viewBox="-2 -1 ${COLS+4} ${H+3}" role="img" aria-label="Knitted ${esc(t.strTeam)} scarf"><defs><pattern id="knit" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 0 L.5 .9 L1 0" fill="none" stroke="#000" stroke-opacity=".16" stroke-width=".14"/><path d="M0 .05 L.5 .95 L1 .05" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".08"/></pattern></defs>${fr}<rect x="1" y="${FR+1.2}" width="${COLS}" height="${ROWS}" fill="#000" fill-opacity=".22"/><g>${rects}</g><rect x="0" y="${FR}" width="${COLS}" height="${ROWS}" fill="url(#knit)"/><rect x="${COLS-bars.length*bw-9}" y="${FR+ROWS-7}" width="7" height="3.2" rx=".4" fill="#fff"/><text x="${COLS-bars.length*bw-5.5}" y="${FR+ROWS-4.75}" text-anchor="middle" font-size="1.9" font-family="Anton,Impact,sans-serif" fill="#4b1f66">BES FC</text></svg>`};
+const ago=ts=>{const t=new Date(ts);if(isNaN(t))return '';const m=Math.round((Date.now()-t)/60000);if(m<60)return Math.max(m,1)+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return dayFmt.format(t)};
+const nItem=(a,hideTeam)=>`<article class="nitem"><div class="nmeta">${a.rumour?'<span class="rtag">Rumour</span>':''}<span>${esc(a.source)}</span><span>${esc(ago(a.ts))}</span></div><a class="h" href="#story-${esc(a.id||'')}">${esc(a.title)}</a>${a.summary?`<p class="nsum">${esc(a.summary)}</p>`:''}${(a.teams||[]).filter(x=>x!==hideTeam).slice(0,4).map(x=>idOf[x]?`<a class="ttag" href="#club-${esc(idOf[x])}">${esc(x)}</a>`:'').join(' ')?`<div class="nmeta">${(a.teams||[]).filter(x=>x!==hideTeam).slice(0,4).map(x=>idOf[x]?`<a class="ttag" href="#club-${esc(idOf[x])}">${esc(x)}</a>`:'').join(' ')}</div>`:''}</article>`;
+let nf='all',nshow=12;const nlist=document.getElementById('nlist'),nmore=document.getElementById('nmore');
+const renderNews=()=>{let L=D.news||[];if(nf==='rumour')L=L.filter(a=>a.rumour);else if(nf==='mine')L=L.filter(a=>(a.teams||[]).some(x=>favs.includes(x)));else if(nf==='es')L=L.filter(a=>a.lang==='es');else L=L.filter(a=>a.lang==='en'||(a.teams||[]).length);
+  nlist.innerHTML=L.slice(0,nshow).map(a=>nItem(a)).join('')||`<div class="empty">${nf==='mine'?(favs.length?'No headlines about your teams this week.':'Follow a team to see its headlines here.'):'No headlines right now.'}</div>`;nmore.hidden=L.length<=nshow};
+document.getElementById('nchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nf=b.dataset.f;nshow=12;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews()});
+nmore.addEventListener('click',()=>{nshow+=12;renderNews()});
+
+const reader=document.getElementById('reader'),rsheet=document.getElementById('rsheet');let prevHash='';
+const openStory=sid=>{const a=(D.news||[]).find(x=>x.id===sid);if(!a)return false;
+  const team=(a.teams||[])[0];const tid=team&&idOf[team];
+  const ev=team?D.leagues.flatMap(l=>l.events).filter(e=>(e.strHomeTeam===team||e.strAwayTeam===team)&&!done(e)).sort((x,y)=>(when(x)||0)-(when(y)||0))[0]:null;
+  const more=team?(D.news||[]).filter(x=>x.id!==a.id&&(x.teams||[]).includes(team)).slice(0,4):[];
+  const ok=/^https:\/\//.test(a.link);
+  rsheet.innerHTML=`<div class="rtop"><div class="nmeta">${a.rumour?'<span class="rtag">Rumour</span>':''}<span>${esc(a.source)}</span><span>${esc(ago(a.ts))}</span></div><button class="rclose" id="rclose">✕ Close</button></div>
+  <h2>${esc(a.title)}</h2>${a.summary?`<p class="rsum">${esc(a.summary)}</p>`:'<p class="rsum hint">The publisher gave no summary for this story.</p>'}
+  ${a.rumour?'<p class="hint" style="margin-top:-6px">This is transfer talk and has not been confirmed.</p>':''}
+  ${ok?`<a class="rgo" href="${esc(a.link)}">Read the full story on ${esc(a.source)} ↗</a>`:''}
+  ${(a.teams||[]).length?`<div class="nmeta" style="margin-bottom:14px">${a.teams.map(x=>idOf[x]?`<a class="ttag" href="#club-${esc(idOf[x])}">${crest(idOf[x],x)}${esc(x)}</a>`:'').join(' ')}</div>`:''}
+  ${ev?`<div class="rsec"><h3>${esc(team)}'s next match</h3><div class="day">${esc(when(ev)?dayFmt.format(when(ev)):'')}</div>${card(ev)}</div>`:''}
+  ${more.length?`<div class="rsec rmore"><h3>More on ${esc(team)}</h3>${more.map(x=>`<a href="#story-${esc(x.id)}">${esc(x.title)}</a>`).join('')}</div>`:''}
+  <p class="note">BES FC shows the publisher's own summary. The full article belongs to ${esc(a.source)} and opens on their site.</p>`;
+  reader.hidden=false;document.body.classList.add('noscroll');reader.scrollTop=0;const c=document.getElementById('rclose');if(c)c.focus();return true};
+const closeStory=()=>{reader.hidden=true;document.body.classList.remove('noscroll')};
+reader.addEventListener('click',e=>{if(e.target===reader||e.target.closest('#rclose')){history.length>1&&/^#story-/.test(location.hash)?history.back():(closeStory(),location.hash=prevHash||'news')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!reader.hidden){history.back()}});
+const clubv=document.getElementById('clubv');
+const openClub=id=>{const t=T[id];if(!t){document.body.classList.remove('club');return false}
+  const c1=hex(t.strColour1)||'#9a4fc2',c2=hex(t.strColour2)||'#ffffff',c3=hex(t.strColour3);const n=t.strTeam;
+  const ev=D.leagues.flatMap(l=>l.events).filter(e=>e.strHomeTeam===n||e.strAwayTeam===n);
+  const last=ev.filter(done).sort((a,b)=>(when(b)||0)-(when(a)||0))[0],next=ev.filter(e=>!done(e)).sort((a,b)=>(when(a)||0)-(when(b)||0))[0];
+  const lg=D.leagues.find(l=>l.name===t.league);const row=lg&&(lg.table||[]).find(r=>r.team===n);
+  const nick=(t.strKeywords||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,2).join(' · ');
+  const on=favs.includes(n);const news=(D.news||[]).filter(a=>(a.teams||[]).includes(n));
+  const links=[['Official website',t.strWebsite],['Instagram',t.strInstagram],['X',t.strTwitter],['Facebook',t.strFacebook],['YouTube',t.strYoutube]].map(([k,v])=>[k,url(v)]).filter(x=>x[1]);
+  const facts=[['League',t.league],['Position',row?('#'+row.rank+' · '+row.pts+' pts'):null],['Founded',t.intFormedYear],['Stadium',t.strStadium],['Home',t.strLocation]].filter(x=>x[1]&&x[1]!=='0');
+  const others=D.leagues.map(l=>{const ts=[...new Set(l.events.flatMap(e=>[e.strHomeTeam,e.strAwayTeam]))].filter(x=>idOf[x]).sort();return `<optgroup label="${esc(l.name)}">${ts.map(x=>`<option value="${esc(idOf[x])}"${x===n?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`}).join('');
+  const badge=t.badge&&/^data:image\/png;base64,/.test(t.badge)?`<img class="cbadge" src="${t.badge}" alt="${esc(n)} badge">`:'';
+  clubv.style.setProperty('--c1',c1);clubv.style.setProperty('--c1i',ink(c1));const photo=S[id]?`stadiums/${encodeURIComponent(id)}.jpg`:null;clubv.style.setProperty('--hbg',photo?`linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.78)),url("${photo}")`:'none');if(photo){clubv.style.setProperty('--c1i','#ffffff')}clubv.classList.toggle('hasphoto',!!photo);
+  clubv.innerHTML=`<section class="chero band"><div class="wrap">
+    <div class="cbar"><a class="back" href="#scores">← Back to scores</a><select id="cswitch" aria-label="Go to another club">${others}</select></div>
+    <div class="cid">${badge}<div><h1>${esc(n)}</h1>${nick?`<p class="nick">${esc(nick)}</p>`:''}</div><button class="fbtn" id="cfollow" aria-pressed="${on}">${on?'★ Following':'☆ Follow'}</button></div></div>${S[id]?`<p class="pcred">Stadium: ${esc(S[id].stadium)} · Photo: ${esc(S[id].artist)}, <a href="${/^https:\/\//.test(S[id].page||'')?esc(S[id].page):'#'}">${esc(S[id].licence)}</a> via Wikimedia Commons</p>`:''}<div class="cstripe" style="background:linear-gradient(90deg,${c1} 0 50%,${c2} 50% 75%,${c3||c1} 75%)"></div></section>
+  <section class="band"><div class="wrap cbody">
+    <div class="cnews"><h3>Latest ${esc(n)} news</h3><div class="nlist">${news.slice(0,15).map(a=>nItem(a,n)).join('')||`<div class="empty">No headlines mention ${esc(n)} this week. Check back after the next match.</div>`}</div></div>
+    <aside class="cside">
+      <div><h3>Next match</h3><div class="box">${next?`<div class="day">${esc(when(next)?dayFmt.format(when(next)):'Date to be confirmed')}</div>${card(next)}`:`<p class="hint">${t.league==='MLS'?'Season over for this team, or no match this week.':'No match scheduled this week.'}</p>`}</div></div>
+      <div><h3>Last result</h3><div class="box">${last?`<div class="day">${esc(when(last)?dayFmt.format(when(last)):'')}</div>${card(last)}`:'<p class="hint">No result in the past week.</p>'}</div></div>
+      <div><h3>Club facts</h3><div class="box">${facts.map(([k,v])=>`<div class="frow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div></div>
+      ${links.length?`<div><h3>Official channels</h3><div class="links2">${links.map(([k,u])=>`<a href="${esc(u)}">${esc(k)}</a>`).join('')}</div></div>`:''}
+      <p class="note">Club details and badge from TheSportsDB. Club name and badge belong to ${esc(n)}. BES FC is a fan community and is not affiliated with the club.</p>
+    </aside></div></section>`;
+  document.body.classList.add('club');document.title=n+' · BES FC';window.scrollTo(0,0);return true};
+clubv.addEventListener('change',e=>{if(e.target.id==='cswitch'&&e.target.value)location.hash='club-'+e.target.value});
+const route=()=>{const sm=/^#story-([a-f0-9]+)$/.exec(location.hash);if(sm){if(openStory(sm[1]))return}else{closeStory();prevHash=location.hash}if(sm)return;const m=/^#club-(\d+)$/.exec(location.hash);if(m&&openClub(m[1]))return;if(document.body.classList.contains('club')){document.body.classList.remove('club');document.title='BES FC';const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}};
+window.addEventListener('hashchange',route);
+clubv.addEventListener('click',e=>{if(e.target.closest('#cfollow')){const m=/^#club-(\d+)$/.exec(location.hash);const t=m&&T[m[1]];if(t){toggle(t.strTeam);openClub(m[1])}}});
+renderPick();renderMine();show(start);renderNews();route();
+// Live refresh: when the site is served with a live.json beside it, fetch new scores and news every minute.
+const setUpd=()=>{const u=new Date(D.updated);document.getElementById('upd').textContent=isNaN(u)?'':'Updated '+dayFmt.format(u)+', '+timeFmt.format(u)};
+const applyLive=j=>{if(!j||!Array.isArray(j.leagues)||!j.leagues.length)return;const same=j.updated===D.updated&&j.newsAt===D.newsAt;if(same)return;
+  D.updated=j.updated;D.newsAt=j.newsAt;if(j.leagues.length===D.leagues.length)D.leagues=j.leagues;if(Array.isArray(j.news))D.news=j.news;
+  D.leagues.forEach(l=>l.events.forEach(e=>{teamLeague[e.strHomeTeam]=l.name;teamLeague[e.strAwayTeam]=l.name;if(e.idHomeTeam)idOf[e.strHomeTeam]=e.idHomeTeam;if(e.idAwayTeam)idOf[e.strAwayTeam]=e.idAwayTeam}));
+  setUpd();if(document.activeElement!==pick)renderPick();renderMine();show(cur);renderNews()};
+const poll=async()=>{if(document.hidden||!/^https?:$/.test(location.protocol))return;try{const r=await fetch('live.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyLive(await r.json())}catch(e){}};
+try{D.newsAt=JSON.parse(document.getElementById('data').textContent).newsAt}catch(e){}
+setInterval(poll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+</script>

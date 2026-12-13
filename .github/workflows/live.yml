@@ -1,0 +1,50 @@
+name: Live scores and news
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch scores
+        run: |
+          python3 -I besfc/scripts/fetch_scores.py besfc/scores.new.json || true
+          python3 -I besfc/scripts/accept_scores.py besfc/scores.new.json besfc/scores.json
+      - name: Fetch news and build page
+        env:
+          BESFC_FAST: "1"
+        run: python3 -I besfc/scripts/build_page.py besfc
+      - name: Assemble site
+        run: |
+          mkdir -p _site/stadiums
+          cp besfc/besfc.html _site/index.html
+          cp besfc/live.json _site/live.json
+          cp besfc/stadiums/*.jpg _site/stadiums/ 2>/dev/null || true
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
