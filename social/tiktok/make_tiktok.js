@@ -1,6 +1,6 @@
 // BES FC TikTok videos built from the site's own feeds (scores.json + news.json).
 // Usage: node social/tiktok/make_tiktok.js <besfc_dir> <out_dir> [name filter]
-// Writes 1080x1920 30fps silent MP4s plus captions.md (add music inside TikTok).
+// Writes 1080x1920 30fps silent MP4s, still-image carousels in photos/<name>/ (PHOTOS_ONLY=1 skips video), plus captions.md (add music inside TikTok).
 // Colours follow the logo: purple #b562d8, lilac #e6ccf5, white on deep purple-black.
 // Backgrounds: free Unsplash photos in social/tiktok/backgrounds/ (see CREDITS.md), tinted purple.
 // Rules: no club photos or badges, headlines credited to their publisher, rumours labelled.
@@ -50,6 +50,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-
 #shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,5,22,.6),rgba(14,5,22,.4) 40%,rgba(14,5,22,.7))}
 .bar{position:absolute;left:0;top:0;height:12px;background:#b562d8}
 `;
+// Times for still images (TikTok photo carousel): cover, each slide once it has animated in, end card.
+const shots = (S, seg, n, E) => [S - 0.8, ...Array.from({ length: n }, (_, i) => S + i * seg + seg * 0.8), E + 1.5];
 const HELP = `
 const cl=(x)=>Math.max(0,Math.min(1,x));
 const r=(t,a,b)=>cl((t-a)/(b-a));
@@ -74,6 +76,7 @@ function roundup() {
   const seg = 2.4, S = 2.6, E = S + leagues.length * seg;
   return {
     bg: 'stadium',
+    photos: shots(S, seg, leagues.length, E),
     dur: Math.ceil(E + 3),
     caption: `Every result from ${range} in ${leagues.length} leagues: ${all.length} matches, ${g} goals. Which one surprised you? Free live scores at the link in bio.\n#football #soccer #${leagues.map((l) => l.name.replace(/\s/g, '')).join(' #')} #footballtiktok #besfc`,
     html: `
@@ -110,6 +113,7 @@ function bigWins() {
   const n = top.length;
   return {
     bg: 'crowd',
+    photos: shots(S, seg, top.length, E),
     dur: Math.ceil(E + 3),
     caption: `The ${n} biggest wins from ${range}. #1 was ${top[n - 1].strHomeTeam} ${top[n - 1].intHomeScore}–${top[n - 1].intAwayScore} ${top[n - 1].strAwayTeam}. Who's next? Scores for MLS + Europe's top 5 leagues, link in bio.\n#football #soccer #footballtiktok #goals #besfc`,
     html: `
@@ -155,6 +159,7 @@ function headlines() {
   const size = (s) => (s.length > 80 ? 88 : s.length > 55 ? 100 : 120);
   return {
     bg: 'floodlights',
+    photos: shots(S, seg, picks.length, E),
     dur: Math.ceil(E + 3),
     caption: `Today's football headlines (${day}): ${picks.map((p) => noEmoji(p.title)).join(' | ')}. Sources: ${[...new Set(picks.map((p) => p.source))].join(', ')}. Full stories at the link in bio.\n#football #soccer #footballnews #footballtiktok #besfc`,
     sources: picks.map((p) => `${p.source}: ${p.link}`),
@@ -196,6 +201,13 @@ const _seek=seek; window.seek=(t)=>{document.getElementById('bg').style.transfor
     }
     await page.close(); fs.rmSync(dir, { recursive: true }); return;
   }
+  const pdir = path.join(OUT, 'photos', name.replace(/\.mp4$/, ''));
+  fs.mkdirSync(pdir, { recursive: true });
+  for (const [i, t] of v.photos.entries()) {
+    await page.evaluate((t) => window.seek(t), t);
+    await page.screenshot({ path: path.join(pdir, `${String(i + 1).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 90 });
+  }
+  if (process.env.PHOTOS_ONLY) { await page.close(); fs.rmSync(dir, { recursive: true }); console.log(name, 'photos'); return; }
   const n = Math.round(v.dur * FPS);
   for (let f = 0; f < n; f++) {
     await page.evaluate((t) => window.seek(t), f / FPS);
