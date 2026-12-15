@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12061f">
 <title>BES FC · Breathe Eat Sleep Football Community</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -305,9 +309,30 @@ footer{background:var(--purd);border-top:4px solid;border-image:linear-gradient(
 .m>.sc.lv small{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff}
 .m>.sc.lv small i{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Phones: smooth scrolling and a slim header */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+nav{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main section,main header{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
+a,button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.trow,.tabs{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.reader{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:has(body.noscroll){overflow:hidden}
+@media(max-width:600px){
+  nav{padding-block:8px;background:var(--purd);backdrop-filter:none;-webkit-backdrop-filter:none}
+  nav .wrap{flex-wrap:nowrap;gap:14px}
+  nav .brand{flex:none;font-size:20px}nav .brand img{width:30px;height:30px}
+  nav .links{flex-wrap:nowrap;width:auto;margin-left:auto;justify-content:flex-start;gap:14px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+  nav .links::-webkit-scrollbar{display:none}
+  nav a{white-space:nowrap;font-size:14px}nav .xs-hide{display:none}
+  .trow{scroll-snap-type:x proximity;grid-auto-columns:78%}
+  .ts,.nitem,.tc,.vis>img.ph{transition:none}
+  .reader{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(18,6,31,.85)}
+}
+@media(max-width:360px){nav .wrap,nav .links{gap:10px}nav .brand{font-size:18px;gap:8px}nav a{font-size:13px}}
+@media(hover:none){nav a:hover{color:var(--on)}.ts:hover,.nitem:hover,.tc:hover{transform:none}.tc:hover img.ph,.nitem:hover img.ph,.ts:hover img.ph{transform:none}}
 </style>
 
-<nav><div class="wrap"><a class="brand" href="#top"><img src="__LOGO__" alt="">BES FC</a><div class="links"><a href="#scores">Scores</a><a href="#news">News</a><a href="#mission">Mission</a><a href="#club">About BES FC</a></div></div></nav>
+<nav><div class="wrap"><a class="brand" href="#top"><img src="__LOGO__" alt="">BES FC</a><div class="links"><a href="#scores">Scores</a><a href="#news">News</a><a href="#mission">Mission</a><a href="#club">About<span class="xs-hide"> BES FC</span></a></div></div></nav>
 
 <main class="home"><header class="hero band" id="top"><div class="wrap">
   <div class="crest"><img src="__LOGO__" alt="BES FC logo: a purple football with the words Breathe Eat Sleep Football"></div>
@@ -528,6 +553,11 @@ const liveTick=async()=>{if(document.hidden)return;const now=Date.now();let chan
     for(const d of days){try{const r=await fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d=${d}&l=${encodeURIComponent(l.id)}&_=${Math.floor(now/60e3)}`);if(!r.ok)continue;const j=await r.json();
       for(const x of (j.events||[])){const e=l.events.find(y=>y.idEvent===x.idEvent);if(!e)continue;for(const k of ['intHomeScore','intAwayScore','strStatus']){if((x[k]??null)!==(e[k]??null)){e[k]=x[k]??null;changed=true}}}}catch(err){}}}
   if(changed){D.updated=new Date().toISOString().slice(0,19)+'Z';setUpd();renderMine();show(cur)}};
-setInterval(poll,60000);setInterval(liveTick,60000);setTimeout(liveTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();liveTick()}});
+// Keep the reader's place when scores or news re-render in the background (Safari on iPhone does not do this by itself)
+const keepPos=async f=>{const y=(document.querySelector('nav')||{}).offsetHeight||0;let el=document.elementFromPoint(innerWidth/2,y+8),key=null,top=0;
+  const a=el&&el.closest('[href]');if(a&&a.getAttribute('href')!=='#'){key=a.getAttribute('href')}else if(el){const sct=el.closest('main>section,main>header');if(sct&&sct.id)key='#'+sct.id}
+  const find=()=>key&&(key.startsWith('#')&&document.getElementById(key.slice(1))||[...document.querySelectorAll('[href]')].find(n=>n.getAttribute('href')===key));
+  const n0=find();if(n0)top=n0.getBoundingClientRect().top;await f();const n1=find();if(n0&&n1&&!document.body.classList.contains('club')){const d=n1.getBoundingClientRect().top-top;if(Math.abs(d)>1)scrollBy(0,d)}};
+setInterval(()=>keepPos(poll),60000);setInterval(()=>keepPos(liveTick),60000);setTimeout(()=>keepPos(liveTick),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepPos(poll);keepPos(liveTick)}});
 }
 </script>
