@@ -2,12 +2,13 @@
 // Usage: node social/tiktok/make_tiktok.js <besfc_dir> <out_dir> [name filter]
 // Writes 1080x1920 30fps silent MP4s plus captions.md (add music inside TikTok).
 // Colours follow the logo: purple #b562d8, lilac #e6ccf5, white on deep purple-black.
+// Backgrounds: free Unsplash photos in social/tiktok/backgrounds/ (see CREDITS.md), tinted purple.
 // Rules: no club photos or badges, headlines credited to their publisher, rumours labelled.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const background = require('./backgrounds');
+const bgPhoto = (n) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'backgrounds', n + '.jpg')).toString('base64');
 
 const BES = process.argv[2] || 'besfc';
 const OUT = process.argv[3] || '/tmp/tiktok';
@@ -44,8 +45,9 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-
 .row{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;gap:22px;padding:22px 0;border-top:2px solid rgba(201,139,230,.3);font-size:38px;font-weight:700}
 .row .h{text-align:right}.row .sc{font-family:Anton,sans-serif;font-size:60px;text-align:center;background:#fff;color:#2a0f3a;border-radius:14px}
 .win{color:#d9a6f0}
-#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 40%}
-#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,16,.55),rgba(10,4,16,.3) 40%,rgba(10,4,16,.6))}
+#bg{position:absolute;left:-54px;top:-96px;width:1188px;height:2112px;object-fit:cover;transform-origin:50% 40%;filter:grayscale(.35) contrast(1.05)}
+#tint{position:absolute;inset:0;background:#6a2a8c;mix-blend-mode:color;opacity:.75}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,5,22,.6),rgba(14,5,22,.4) 40%,rgba(14,5,22,.7))}
 .bar{position:absolute;left:0;top:0;height:12px;background:#b562d8}
 `;
 const HELP = `
@@ -107,7 +109,7 @@ function bigWins() {
   const seg = 2.3, S = 2.4, E = S + top.length * seg;
   const n = top.length;
   return {
-    bg: 'net',
+    bg: 'crowd',
     dur: Math.ceil(E + 3),
     caption: `The ${n} biggest wins from ${range}. #1 was ${top[n - 1].strHomeTeam} ${top[n - 1].intHomeScore}–${top[n - 1].intAwayScore} ${top[n - 1].strAwayTeam}. Who's next? Scores for MLS + Europe's top 5 leagues, link in bio.\n#football #soccer #footballtiktok #goals #besfc`,
     html: `
@@ -152,7 +154,7 @@ function headlines() {
   const day = new Date(picks[0].ts).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Toronto' });
   const size = (s) => (s.length > 80 ? 88 : s.length > 55 ? 100 : 120);
   return {
-    bg: 'pitch',
+    bg: 'floodlights',
     dur: Math.ceil(E + 3),
     caption: `Today's football headlines (${day}): ${picks.map((p) => noEmoji(p.title)).join(' | ')}. Sources: ${[...new Set(picks.map((p) => p.source))].join(', ')}. Full stories at the link in bio.\n#football #soccer #footballnews #footballtiktok #besfc`,
     sources: picks.map((p) => `${p.source}: ${p.link}`),
@@ -184,7 +186,7 @@ function headlines() {
 async function render(browser, v, name) {
   const dir = fs.mkdtempSync('/tmp/tiktok-frames-');
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.setContent(`<!doctype html><meta charset=utf-8><style>${CSS}</style><body><canvas id=bg width=1080 height=1920></canvas><div id=shade></div>${v.html}<script>${background(v.bg)}${HELP}${v.seek}
+  await page.setContent(`<!doctype html><meta charset=utf-8><style>${CSS}</style><body><img id=bg src="${bgPhoto(v.bg)}"><div id=tint></div><div id=shade></div>${v.html}<script>${HELP}${v.seek}
 const _seek=seek; window.seek=(t)=>{document.getElementById('bg').style.transform='scale('+(1+0.08*t/${v.dur})+')'; _seek(t);};</script>`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   if (process.env.STILLS) { // preview: STILLS="1,5,9" saves stills at those seconds instead of a video
