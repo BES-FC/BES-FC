@@ -1,11 +1,13 @@
 // BES FC TikTok videos built from the site's own feeds (scores.json + news.json).
 // Usage: node social/tiktok/make_tiktok.js <besfc_dir> <out_dir> [name filter]
 // Writes 1080x1920 30fps silent MP4s plus captions.md (add music inside TikTok).
+// Colours follow the logo: purple #b562d8, lilac #e6ccf5, white on deep purple-black.
 // Rules: no club photos or badges, headlines credited to their publisher, rumours labelled.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const background = require('./backgrounds');
 
 const BES = process.argv[2] || 'besfc';
 const OUT = process.argv[3] || '/tmp/tiktok';
@@ -33,15 +35,18 @@ const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:Inter,sans-serif;position:relative}
 .d{font-family:Anton,Impact,sans-serif;text-transform:uppercase;line-height:.95}
-.acc{color:#ffc928}
+.acc{color:#c98be6}
 .c{position:absolute;left:0;right:0;text-align:center}
-.pill{display:inline-block;background:#ffc928;color:#000;font-weight:800;padding:24px 46px;border-radius:999px;font-size:44px;text-transform:uppercase;letter-spacing:.04em}
+.pill{display:inline-block;background:#b562d8;color:#fff;font-weight:800;padding:24px 46px;border-radius:999px;font-size:44px;text-transform:uppercase;letter-spacing:.04em}
 .tag{display:inline-block;font-weight:800;padding:12px 26px;border-radius:999px;font-size:34px;text-transform:uppercase;letter-spacing:.08em}
-.logo{background:#fff;border-radius:44px;padding:26px}
-.row{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;gap:22px;padding:22px 0;border-top:2px solid rgba(255,255,255,.2);font-size:38px;font-weight:700}
-.row .h{text-align:right}.row .sc{font-family:Anton,sans-serif;font-size:60px;text-align:center;background:#fff;color:#000;border-radius:14px}
-.win{color:#ffc928}
-.bar{position:absolute;left:0;top:0;height:12px;background:#ffc928}
+.logo{background:#fff;border-radius:44px;padding:26px;box-shadow:0 0 90px rgba(181,98,216,.65)}
+.panel{background:rgba(18,7,26,.72);border:2px solid rgba(181,98,216,.45);border-radius:36px;padding:40px 44px}
+.row{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;gap:22px;padding:22px 0;border-top:2px solid rgba(201,139,230,.3);font-size:38px;font-weight:700}
+.row .h{text-align:right}.row .sc{font-family:Anton,sans-serif;font-size:60px;text-align:center;background:#fff;color:#2a0f3a;border-radius:14px}
+.win{color:#d9a6f0}
+#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 40%}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,16,.55),rgba(10,4,16,.3) 40%,rgba(10,4,16,.6))}
+.bar{position:absolute;left:0;top:0;height:12px;background:#b562d8}
 `;
 const HELP = `
 const cl=(x)=>Math.max(0,Math.min(1,x));
@@ -66,6 +71,7 @@ function roundup() {
   const g = all.reduce((a, e) => a + goals(e)[0] + goals(e)[1], 0);
   const seg = 2.4, S = 2.6, E = S + leagues.length * seg;
   return {
+    bg: 'stadium',
     dur: Math.ceil(E + 3),
     caption: `Every result from ${range} in ${leagues.length} leagues: ${all.length} matches, ${g} goals. Which one surprised you? Free live scores at the link in bio.\n#football #soccer #${leagues.map((l) => l.name.replace(/\s/g, '')).join(' #')} #footballtiktok #besfc`,
     html: `
@@ -76,8 +82,8 @@ function roundup() {
         <div><div class=d style="font-size:130px">${all.length}</div><div style="font-size:36px;font-weight:600">matches</div></div>
         <div><div class=d style="font-size:130px">${g}</div><div style="font-size:36px;font-weight:600">goals</div></div></div>
     </div>
-    ${leagues.map((l, i) => `<div id=L${i} style="position:absolute;left:70px;right:70px;top:300px;opacity:0">
-      <div class=d style="font-size:120px;margin-bottom:40px">${esc(l.name)}</div>
+    ${leagues.map((l, i) => `<div id=L${i} style="position:absolute;left:50px;right:50px;top:300px;opacity:0" class=panel>
+      <div class=d style="font-size:110px;margin-bottom:30px">${esc(l.name)}</div>
       ${l.ev.map((e, j) => { const [h, a] = goals(e);
         return `<div class=row id=L${i}r${j}><div class="h${h > a ? ' win' : ''}">${esc(e.strHomeTeam)}</div><div class=sc>${h}–${a}</div><div class="${a > h ? 'win' : ''}">${esc(e.strAwayTeam)}</div></div>`; }).join('')}
     </div>`).join('')}
@@ -101,6 +107,7 @@ function bigWins() {
   const seg = 2.3, S = 2.4, E = S + top.length * seg;
   const n = top.length;
   return {
+    bg: 'net',
     dur: Math.ceil(E + 3),
     caption: `The ${n} biggest wins from ${range}. #1 was ${top[n - 1].strHomeTeam} ${top[n - 1].intHomeScore}–${top[n - 1].intAwayScore} ${top[n - 1].strAwayTeam}. Who's next? Scores for MLS + Europe's top 5 leagues, link in bio.\n#football #soccer #footballtiktok #goals #besfc`,
     html: `
@@ -109,11 +116,11 @@ function bigWins() {
       <div class=d style="font-size:240px;margin-top:30px">Top ${n}<br><span class=acc>biggest wins</span></div>
     </div>
     ${top.map((e, i) => { const [h, a] = goals(e); const w = h > a ? e.strHomeTeam : e.strAwayTeam;
-      return `<div id=W${i} class=c style="top:330px;opacity:0;padding:0 70px">
+      return `<div id=W${i} class=c style="top:330px;opacity:0;padding:0 70px;text-shadow:0 4px 30px rgba(0,0,0,.6)">
         <div class=d style="font-size:300px" class=acc><span class=acc>#${n - i}</span></div>
         <div style="font-size:40px;font-weight:800;letter-spacing:.14em;margin-top:20px;opacity:.8">${esc(e.league.toUpperCase())} · ${esc(fmtDay(e.dateEvent).toUpperCase())}</div>
         <div class=d style="font-size:96px;margin-top:60px">${esc(e.strHomeTeam)}</div>
-        <div id=S${i} class=d style="font-size:260px;margin:20px auto;background:#fff;color:#000;border-radius:30px;width:620px;padding:20px 0">${h}–${a}</div>
+        <div id=S${i} class=d style="font-size:260px;margin:20px auto;background:#fff;color:#2a0f3a;border-radius:30px;width:620px;box-shadow:0 0 80px rgba(181,98,216,.7);padding:20px 0">${h}–${a}</div>
         <div class=d style="font-size:96px">${esc(e.strAwayTeam)}</div>
         <div style="font-size:42px;font-weight:700;margin-top:50px" class=acc>${esc(w)} win by ${Math.abs(h - a)}</div>
       </div>`; }).join('')}
@@ -143,8 +150,9 @@ function headlines() {
   if (picks.length < 3) return null;
   const seg = 3.2, S = 2.2, E = S + picks.length * seg;
   const day = new Date(picks[0].ts).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Toronto' });
-  const size = (s) => (s.length > 80 ? 96 : s.length > 55 ? 110 : 130);
+  const size = (s) => (s.length > 80 ? 88 : s.length > 55 ? 100 : 120);
   return {
+    bg: 'pitch',
     dur: Math.ceil(E + 3),
     caption: `Today's football headlines (${day}): ${picks.map((p) => noEmoji(p.title)).join(' | ')}. Sources: ${[...new Set(picks.map((p) => p.source))].join(', ')}. Full stories at the link in bio.\n#football #soccer #footballnews #footballtiktok #besfc`,
     sources: picks.map((p) => `${p.source}: ${p.link}`),
@@ -153,10 +161,10 @@ function headlines() {
       <div style="font-size:44px;font-weight:800;letter-spacing:.16em" class=acc>${esc(day.toUpperCase())}</div>
       <div class=d style="font-size:230px;margin-top:30px">Today in<br><span class=acc>football</span></div>
     </div>
-    ${picks.map((p, i) => `<div id=N${i} style="position:absolute;left:80px;right:80px;top:560px;opacity:0">
+    ${picks.map((p, i) => `<div id=N${i} style="position:absolute;left:60px;right:60px;top:520px;opacity:0" class=panel>
       <div style="display:flex;gap:18px;align-items:center">
-        <span class=tag style="background:#fff;color:#000">${i + 1} / ${picks.length}</span>
-        ${p.rumour ? '<span class=tag style="background:#ff4d8d;color:#000">Rumour</span>' : '<span class=tag style="background:#ffc928;color:#000">News</span>'}
+        <span class=tag style="background:#fff;color:#2a0f3a">${i + 1} / ${picks.length}</span>
+        ${p.rumour ? '<span class=tag style="background:transparent;color:#e6ccf5;border:3px dashed #e6ccf5">Rumour</span>' : '<span class=tag style="background:#b562d8;color:#fff">News</span>'}
       </div>
       <div class=d style="font-size:${size(p.title)}px;margin-top:70px;line-height:1.05">${esc(noEmoji(p.title))}</div>
       <div style="font-size:36px;font-weight:600;margin-top:60px;opacity:.75">via ${esc(p.source)}</div>
@@ -176,8 +184,16 @@ function headlines() {
 async function render(browser, v, name) {
   const dir = fs.mkdtempSync('/tmp/tiktok-frames-');
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.setContent(`<!doctype html><meta charset=utf-8><style>${CSS}</style><body>${v.html}<script>${HELP}${v.seek}</script>`, { waitUntil: 'networkidle' });
+  await page.setContent(`<!doctype html><meta charset=utf-8><style>${CSS}</style><body><canvas id=bg width=1080 height=1920></canvas><div id=shade></div>${v.html}<script>${background(v.bg)}${HELP}${v.seek}
+const _seek=seek; window.seek=(t)=>{document.getElementById('bg').style.transform='scale('+(1+0.08*t/${v.dur})+')'; _seek(t);};</script>`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  if (process.env.STILLS) { // preview: STILLS="1,5,9" saves stills at those seconds instead of a video
+    for (const t of process.env.STILLS.split(',')) {
+      await page.evaluate((t) => window.seek(t), +t);
+      await page.screenshot({ path: path.join(OUT, `${name}-${t}s.jpg`), type: 'jpeg', quality: 85 });
+    }
+    await page.close(); fs.rmSync(dir, { recursive: true }); return;
+  }
   const n = Math.round(v.dur * FPS);
   for (let f = 0; f < n; f++) {
     await page.evaluate((t) => window.seek(t), f / FPS);
