@@ -5,7 +5,7 @@ def get(q):
         try:
             with urllib.request.urlopen(B+q, timeout=25) as r: return json.load(r)
         except Exception as e:
-            time.sleep(3)
+            time.sleep(5*(i+1))  # back off: the free key is rate-limited
     return {}
 SOCCER=[("4328","Premier League"),("4335","La Liga"),("4331","Bundesliga"),("4332","Serie A")]
 KEEP=["idEvent","idHomeTeam","idAwayTeam","dateEvent","strTime","strTimestamp","strHomeTeam","strAwayTeam","intHomeScore","intAwayScore","strStatus","strVenue","strHomeTeamBadge","strAwayTeamBadge","intRound"]
