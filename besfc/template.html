@@ -520,8 +520,9 @@ const applyLive=j=>{if(!j||!Array.isArray(j.leagues)||!j.leagues.length)return;c
   setUpd();if(document.activeElement!==pick)renderPick();renderMine();show(cur);renderNews();renderTop()};
 const poll=async()=>{if(document.hidden||!/^https?:$/.test(location.protocol))return;try{const r=await fetch('live.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyLive(await r.json())}catch(e){}};
 try{D.newsAt=JSON.parse(document.getElementById('data').textContent).newsAt}catch(e){}
-// Live scores straight from TheSportsDB while a match is on: only leagues with an unfinished match that kicked off in the last 12 hours (or starts within 10 minutes) are polled.
-const LIVEW=12*3600e3;
+// Live scores straight from TheSportsDB: only leagues with an unfinished match that kicked off in the last 4 days (or starts within 10 minutes) are polled.
+// The 4-day window also fills in results the page was built without, if the scheduled refresh ran late or a league fetch failed.
+const LIVEW=4*24*3600e3;
 const liveTick=async()=>{if(document.hidden)return;const now=Date.now();let changed=false;
   for(const l of D.leagues){const on=l.events.filter(e=>{const t=when(e);return t&&now-t<LIVEW&&t-now<10*60e3&&!/^(FT|AET|PEN|Match Finished|Postponed|Cancelled|CANC|PST|ABD|AWD|WO)$/i.test(e.strStatus||'')});if(!on.length)continue;
     const days=[...new Set(on.map(e=>(e.strTimestamp||'').slice(0,10)).filter(Boolean))];
