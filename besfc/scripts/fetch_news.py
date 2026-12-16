@@ -12,7 +12,10 @@ FEEDS=[("BBC Sport","en","https://feeds.bbci.co.uk/sport/football/rss.xml"),
        ("Mundo Deportivo","es","https://www.mundodeportivo.com/rss/futbol.xml"),
        ("Sport","es","https://www.sport.es/es/rss/futbol/rss.xml"),
        ("Olé","es","https://www.ole.com.ar/rss/ultimas-noticias/"),
-       ("El País","es","https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/portada")]
+       ("El País","es","https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/portada"),
+       ("ge","pt","https://ge.globo.com/rss/ge/futebol/"),
+       ("Trivela","pt","https://trivela.com.br/feed/"),
+       ("Record","pt","https://www.record.pt/rss")]
 # Spanish-language feeds: Marca's La Liga feed stopped updating in late Nov 2026, so every item fell
 # outside the 7-day window and the "En español" tab went empty. Several Spanish publishers are listed
 # so one stale or failing feed no longer empties the tab. A failing feed is skipped (see "feed fail").

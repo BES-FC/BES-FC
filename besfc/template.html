@@ -335,9 +335,18 @@ html:has(body.noscroll){overflow:hidden}
 }
 @media(max-width:360px){nav .wrap,nav .links{gap:10px}nav .brand{font-size:18px;gap:8px}nav a{font-size:13px}}
 @media(hover:none){nav a:hover{color:var(--on)}.ts:hover,.nitem:hover,.tc:hover{transform:none}.tc:hover img.ph,.nitem:hover img.ph,.ts:hover img.ph{transform:none}}
+
+.langsel{display:flex;align-items:center;gap:4px;flex:none}
+.langsel select{font:600 14px Inter,sans-serif;color:var(--on);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
+.langsel option{color:#111}
+.ltag{font-weight:800;font-size:11px;letter-spacing:.06em;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.8}
+.trl{font-weight:700;color:var(--pur)}
+.rgo2{display:inline-block;margin:0 0 18px 10px;font-weight:700;color:var(--pur)}
+.lnote{margin:0 0 12px}
+@media(max-width:600px){.langsel>span{display:none}.langsel select{padding:4px 6px;min-height:32px;font-size:13px}nav .links a{flex:none}}
 </style>
 
-<nav><div class="wrap"><a class="brand" href="#top"><img src="__LOGO__" alt="">BES FC</a><div class="links"><a href="#scores">Scores</a><a href="#news">News</a><a href="#mission">Mission</a><a href="#club">About<span class="xs-hide"> BES FC</span></a></div></div></nav>
+<nav><div class="wrap"><a class="brand" href="#top"><img src="__LOGO__" alt="">BES FC</a><div class="links"><a href="#scores">Scores</a><a href="#news">News</a><a href="#mission">Mission</a><a href="#club">About<span class="xs-hide"> BES FC</span></a></div><label class="langsel" title="News language"><span aria-hidden="true">🌐</span><select id="nlang" aria-label="News language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="all">All languages</option></select></label></div></nav>
 
 <main class="home"><header class="hero band" id="top"><div class="wrap">
   <div class="crest"><img src="__LOGO__" alt="BES FC logo: a purple football with the words Breathe Eat Sleep Football"></div>
@@ -360,9 +369,9 @@ html:has(body.noscroll){overflow:hidden}
 </div></section>
 
 <section class="band" id="news" style="background:var(--card)"><div class="wrap">
-  <div class="news-head"><h2>Latest headlines</h2><div class="chips" id="nchips"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="rumour">Rumours</button><button aria-pressed="false" data-f="mine">My teams</button><button aria-pressed="false" data-f="es">En español</button></div></div>
+  <div class="news-head"><h2>Latest headlines</h2><div class="chips" id="nchips"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="rumour">Rumours</button><button aria-pressed="false" data-f="mine">My teams</button></div></div>
   <div class="nlist" id="nlist"></div><button class="more" id="nmore" hidden>Show more headlines</button>
-  <p class="note">Headlines link to the original story on BBC Sport, Sky Sports, ESPN and Marca. Stories marked Rumour are transfer talk and not confirmed.</p>
+  <p class="note">Headlines link to the original story on the publisher's site (BBC Sport, Sky Sports, ESPN, AS, Mundo Deportivo, El País, Olé and more). Pick your news language with 🌐 at the top. Stories in another language have a Translate link that opens them in Google Translate. Stories marked Rumour are transfer talk and not confirmed.</p>
 </div></section>
 <section class="mission band" id="mission"><div class="wrap">
   <div>
@@ -405,6 +414,15 @@ const when=e=>{const t=e.strTimestamp?new Date(e.strTimestamp+(/Z|[+-]\d\d:?\d\d
 const dayFmt=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
 const timeFmt=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
 const done=e=>e.intHomeScore!==null&&e.intHomeScore!==''&&e.intAwayScore!==null&&e.intAwayScore!=='';
+const LN={en:'English',es:'Spanish',pt:'Portuguese'};
+let nlang='en';try{const q=localStorage.getItem('besfc-lang');if(q&&(LN[q]||q==='all'))nlang=q;else{const b=(navigator.language||'').slice(0,2).toLowerCase();if(b==='es'||b==='pt')nlang=b}}catch(e){}
+// Stories in the reader's language. If that language has none yet, fall back to English so the page is never empty.
+const langPool=()=>{const L=D.news||[];if(nlang==='all')return L;const m=L.filter(a=>(a.lang||'en')===nlang);return m.length?m:L.filter(a=>(a.lang||'en')==='en')};
+// For one club or one team: reader's language first, then other languages (shown with a Translate link).
+const langSort=L=>nlang==='all'?L:[...L.filter(a=>(a.lang||'en')===nlang),...L.filter(a=>(a.lang||'en')!==nlang)];
+const tlang=()=>nlang==='all'?((navigator.language||'en').slice(0,2).toLowerCase()||'en'):nlang;
+const foreign=a=>(a.lang||'en')!==tlang();
+const trUrl=a=>/^https:\/\//.test(a.link||'')?'https://translate.google.com/translate?sl=auto&tl='+encodeURIComponent(tlang())+'&u='+encodeURIComponent(a.link):null;
 let favs=[];try{favs=JSON.parse(localStorage.getItem('besfc-favs')||'[]')}catch(e){}if(!Array.isArray(favs))favs=[];
 const saveFavs=()=>{try{localStorage.setItem('besfc-favs',JSON.stringify(favs))}catch(e){}};
 const star=n=>{const on=favs.includes(n);return `<button class="star" aria-pressed="${on}" data-team="${esc(n)}" title="${on?'Unfollow':'Follow'} ${esc(n)}" aria-label="${on?'Unfollow':'Follow'} ${esc(n)}">${on?'★':'☆'}</button>`};
@@ -441,7 +459,7 @@ const pick=document.getElementById('pick');
 const renderPick=()=>{pick.innerHTML='<option value="">+ Follow a team</option>'+D.leagues.filter(isLeague).map(l=>{const ts=[...new Set(l.events.flatMap(e=>[e.strHomeTeam,e.strAwayTeam]))].sort();return `<optgroup label="${esc(l.name)}">${ts.map(t=>`<option value="${esc(t)}"${favs.includes(t)?' disabled':''}>${esc(t)}</option>`).join('')}</optgroup>`}).join('')};
 const renderMine=()=>{const box=document.getElementById('mine');if(!favs.length){box.innerHTML='<p class="hint">Follow your teams to see their latest result and next match here. Pick a team above, or tap the star next to any team.</p>';return}
   box.innerHTML='<div class="favs">'+favs.map(n=>{const ev=D.leagues.flatMap(l=>l.events).filter(e=>e.strHomeTeam===n||e.strAwayTeam===n);const last=ev.filter(done).sort((a,b)=>(when(b)||0)-(when(a)||0))[0],next=ev.filter(e=>!done(e)).sort((a,b)=>(when(a)||0)-(when(b)||0))[0];const lg=teamLeague[n]||'';
-  const nw=(D.news||[]).filter(a=>(a.teams||[]).includes(n)).slice(0,3);
+  const nw=langSort((D.news||[]).filter(a=>(a.teams||[]).includes(n))).slice(0,3);
   return `<div class="fav"><div class="fav-top"><div><b>${(()=>{const tt=T[idOf[n]];return tt&&tt.badge&&/^data:image\/png;base64,/.test(tt.badge)?`<img class="fbadge" src="${tt.badge}" alt="">`:''})()}<a class="tlink" href="#club-${esc(idOf[n]||'')}">${esc(n)}</a></b> <span>${esc(lg)}</span></div><button class="rm" data-rm="${esc(n)}">Unfollow</button></div><div class="lbl">Last result</div>${last?card(last):'<p class="hint">No result in the past week.</p>'}<div class="lbl">Next match</div>${next?card(next):'<p class="hint">'+(lg==='MLS'?'Season over for this team, or no match this week.':'No match scheduled this week.')+'</p>'}${nw.length?'<div class="lbl">News</div>'+nw.map(a=>`<p style="margin:4px 0"><a href="#story-${esc(a.id||'')}" style="color:inherit">${esc(a.title)}</a> <span class="hint" style="font-size:13px">${esc(a.source)}</span></p>`).join(''):''}</div>`}).join('')+'</div>'};
 const toggle=n=>{favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];saveFavs();renderPick();renderMine();show(cur);if(typeof renderNews==='function')renderNews()};
 pick.addEventListener('change',()=>{if(pick.value&&!favs.includes(pick.value))toggle(pick.value);pick.value=''});
@@ -493,14 +511,15 @@ const vis=a=>{const [tid,t]=visTeam(a);const g1=(t&&hex(t.strColour1))||'#7b2ff7
   return `<div class="vis" style="--g1:${g1};--g2:${g2}">${fb}${ph}</div>`};
 const visCredit=a=>{if(okImg(a.img))return 'Image: '+a.source;const [tid]=visTeam(a);const c=tid&&S[tid];return c?`Stadium photo: ${c.artist}, ${c.licence}`:''};
 const nItem=(a,hideTeam,lead)=>{const tg=(a.teams||[]).filter(x=>x!==hideTeam).slice(0,4).map(x=>idOf[x]?`<a class="ttag" href="#club-${esc(idOf[x])}">${esc(x)}</a>`:'').join(' ');
-  return `<article class="nitem${lead?' lead':''}"><a class="cover" href="#story-${esc(a.id||'')}" tabindex="-1" aria-hidden="true">${vis(a)}</a><div class="nb"><div class="nmeta">${a.rumour?'<span class="rtag">Rumour</span>':''}<span class="stag">${esc(a.source)}</span><span>${esc(ago(a.ts))}</span></div><a class="h" href="#story-${esc(a.id||'')}">${esc(a.title)}</a>${a.summary?`<p class="nsum">${esc(a.summary)}</p>`:''}${tg?`<div class="nmeta">${tg}</div>`:''}</div></article>`};
-const renderTop=()=>{const L=(D.news||[]).filter(a=>a.lang==='en'||(a.teams||[]).length);const top=L.find(a=>okImg(a.img))||L[0];
+  return `<article class="nitem${lead?' lead':''}"><a class="cover" href="#story-${esc(a.id||'')}" tabindex="-1" aria-hidden="true">${vis(a)}</a><div class="nb"><div class="nmeta">${a.rumour?'<span class="rtag">Rumour</span>':''}<span class="stag">${esc(a.source)}</span>${foreign(a)?`<span class="ltag" title="${esc(LN[a.lang]||'')}">${esc((a.lang||'en').toUpperCase())}</span>`:''}<span>${esc(ago(a.ts))}</span>${foreign(a)&&trUrl(a)?`<a class="trl" href="${esc(trUrl(a))}" target="_blank" rel="noopener">Translate ↗</a>`:''}</div><a class="h" href="#story-${esc(a.id||'')}">${esc(a.title)}</a>${a.summary?`<p class="nsum">${esc(a.summary)}</p>`:''}${tg?`<div class="nmeta">${tg}</div>`:''}</div></article>`};
+const renderTop=()=>{const L=langPool();const top=L.find(a=>okImg(a.img))||L[0];
   document.getElementById('topstory').innerHTML=top?`<a class="ts" href="#story-${esc(top.id)}">${vis(top)}<div class="cap"><span class="kick">${top.rumour?'Rumour':'Top story'}</span><h2>${esc(top.title)}</h2><div class="src">${esc(top.source)} · ${esc(ago(top.ts))}</div></div></a>`:'';
   const rest=L.filter(a=>a!==top);const tr=[...rest.filter(a=>okImg(a.img)),...rest.filter(a=>!okImg(a.img))].slice(0,10);
   document.getElementById('trend').innerHTML=tr.map(a=>`<a class="tc" href="#story-${esc(a.id)}">${vis(a)}<div class="tx"><small>${esc((a.teams||[])[0]||a.source)}</small>${esc(a.title)}</div></a>`).join('')};
 let nf='all',nshow=12;const nlist=document.getElementById('nlist'),nmore=document.getElementById('nmore');
-const renderNews=()=>{let L=D.news||[];if(nf==='rumour')L=L.filter(a=>a.rumour);else if(nf==='mine')L=L.filter(a=>(a.teams||[]).some(x=>favs.includes(x)));else if(nf==='es')L=L.filter(a=>a.lang==='es');else L=L.filter(a=>a.lang==='en'||(a.teams||[]).length);
-  nlist.innerHTML=L.slice(0,nshow).map((a,i)=>nItem(a,null,i===0&&nf==='all')).join('')||`<div class="empty">${nf==='mine'?(favs.length?'No headlines about your teams this week.':'Follow a team to see its headlines here.'):'No headlines right now.'}</div>`;nmore.hidden=L.length<=nshow};
+const renderNews=()=>{let L=langPool();if(nf==='rumour')L=L.filter(a=>a.rumour);else if(nf==='mine')L=langSort((D.news||[]).filter(a=>(a.teams||[]).some(x=>favs.includes(x))));
+  const fb=nlang!=='all'&&nlang!=='en'&&!(D.news||[]).some(a=>a.lang===nlang);
+  nlist.innerHTML=(fb?`<p class="note lnote">No ${esc(LN[nlang])} headlines right now, so we're showing English stories.</p>`:'')+L.slice(0,nshow).map((a,i)=>nItem(a,null,i===0&&nf==='all')).join('')||`<div class="empty">${nf==='mine'?(favs.length?'No headlines about your teams this week.':'Follow a team to see its headlines here.'):'No headlines right now.'}</div>`;nmore.hidden=L.length<=nshow};
 document.getElementById('nchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nf=b.dataset.f;nshow=12;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews()});
 nmore.addEventListener('click',()=>{nshow+=12;renderNews()});
 
@@ -508,12 +527,12 @@ const reader=document.getElementById('reader'),rsheet=document.getElementById('r
 const openStory=sid=>{const a=(D.news||[]).find(x=>x.id===sid);if(!a)return false;
   const team=(a.teams||[])[0];const tid=team&&idOf[team];
   const ev=team?D.leagues.flatMap(l=>l.events).filter(e=>(e.strHomeTeam===team||e.strAwayTeam===team)&&!done(e)).sort((x,y)=>(when(x)||0)-(when(y)||0))[0]:null;
-  const more=team?(D.news||[]).filter(x=>x.id!==a.id&&(x.teams||[]).includes(team)).slice(0,4):[];
+  const more=team?langSort((D.news||[]).filter(x=>x.id!==a.id&&(x.teams||[]).includes(team))).slice(0,4):[];const tu=foreign(a)?trUrl(a):null;
   const ok=/^https:\/\//.test(a.link);
   const cr=visCredit(a);rsheet.innerHTML=`<div class="rhero">${vis(a)}${cr?`<span class="rcred">${esc(cr)}</span>`:''}<div class="rtop"><div class="nmeta">${a.rumour?'<span class="rtag">Rumour</span>':''}<span>${esc(a.source)}</span><span>${esc(ago(a.ts))}</span></div><button class="rclose" id="rclose">✕ Close</button></div></div><div class="rbody">
   <h2>${esc(a.title)}</h2>${a.summary?`<p class="rsum">${esc(a.summary)}</p>`:'<p class="rsum hint">The publisher gave no summary for this story.</p>'}
   ${a.rumour?'<p class="hint" style="margin-top:-6px">This is transfer talk and has not been confirmed.</p>':''}
-  ${ok?`<a class="rgo" href="${esc(a.link)}">Read the full story on ${esc(a.source)} ↗</a>`:''}
+  ${tu?`<p class="hint" style="margin-top:-6px">This story is in ${esc(LN[a.lang]||'another language')}.</p><a class="rgo" href="${esc(tu)}" target="_blank" rel="noopener">Read it translated (Google Translate) ↗</a><a class="rgo2" href="${esc(a.link)}">Original on ${esc(a.source)} ↗</a>`:(ok?`<a class="rgo" href="${esc(a.link)}">Read the full story on ${esc(a.source)} ↗</a>`:'')}
   ${(a.teams||[]).length?`<div class="nmeta" style="margin-bottom:14px">${a.teams.map(x=>idOf[x]?`<a class="ttag" href="#club-${esc(idOf[x])}">${crest(idOf[x],x)}${esc(x)}</a>`:'').join(' ')}</div>`:''}
   ${ev?`<div class="rsec"><h3>${esc(team)}'s next match</h3><div class="day">${esc(when(ev)?dayFmt.format(when(ev)):'')}</div>${card(ev)}</div>`:''}
   ${more.length?`<div class="rsec rmore"><h3>More on ${esc(team)}</h3>${more.map(x=>`<a href="#story-${esc(x.id)}">${esc(x.title)}</a>`).join('')}</div>`:''}
@@ -529,7 +548,7 @@ const openClub=id=>{const t=T[id];if(!t){document.body.classList.remove('club');
   const last=ev.filter(done).sort((a,b)=>(when(b)||0)-(when(a)||0))[0],next=ev.filter(e=>!done(e)).sort((a,b)=>(when(a)||0)-(when(b)||0))[0];
   const lg=D.leagues.find(l=>l.name===t.league);const row=lg&&(lg.table||[]).find(r=>r.team===n);
   const nick=(t.strKeywords||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,2).join(' · ');
-  const on=favs.includes(n);const news=(D.news||[]).filter(a=>(a.teams||[]).includes(n));
+  const on=favs.includes(n);const news=langSort((D.news||[]).filter(a=>(a.teams||[]).includes(n)));
   const links=[['Official website',t.strWebsite],['Instagram',t.strInstagram],['X',t.strTwitter],['Facebook',t.strFacebook],['YouTube',t.strYoutube]].map(([k,v])=>[k,url(v)]).filter(x=>x[1]);
   const facts=[['League',t.league],['Position',row?('#'+row.rank+' · '+row.pts+' pts'):null],['Founded',t.intFormedYear],['Stadium',t.strStadium],['Home',t.strLocation]].filter(x=>x[1]&&x[1]!=='0');
   const others=D.leagues.filter(isLeague).map(l=>{const ts=[...new Set(l.events.flatMap(e=>[e.strHomeTeam,e.strAwayTeam]))].filter(x=>idOf[x]).sort();return `<optgroup label="${esc(l.name)}">${ts.map(x=>`<option value="${esc(idOf[x])}"${x===n?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`}).join('');
@@ -552,6 +571,10 @@ clubv.addEventListener('change',e=>{if(e.target.id==='cswitch'&&e.target.value)l
 const route=()=>{const sm=/^#story-([a-f0-9]+)$/.exec(location.hash);if(sm){if(openStory(sm[1]))return}else{closeStory();prevHash=location.hash}if(sm)return;const m=/^#club-(\d+)$/.exec(location.hash);if(m&&openClub(m[1]))return;if(document.body.classList.contains('club')){document.body.classList.remove('club');document.title='BES FC · Breathe Eat Sleep Football Community';const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}};
 window.addEventListener('hashchange',route);
 clubv.addEventListener('click',e=>{if(e.target.closest('#cfollow')){const m=/^#club-(\d+)$/.exec(location.hash);const t=m&&T[m[1]];if(t){toggle(t.strTeam);openClub(m[1])}}});
+const nsel=document.getElementById('nlang');nsel.value=nlang;
+// On phones the picker shows short codes (EN, ES, PT, All) so the menu links still fit.
+const nselMQ=matchMedia('(max-width:600px)'),nselFull=[...nsel.options].map(o=>o.text);const nselFit=()=>[...nsel.options].forEach((o,i)=>{o.text=nselMQ.matches?(o.value==='all'?'All':o.value.toUpperCase()):nselFull[i]});nselFit();try{nselMQ.addEventListener('change',nselFit)}catch(e){}
+nsel.addEventListener('change',()=>{nlang=nsel.value;try{localStorage.setItem('besfc-lang',nlang)}catch(e){}nshow=12;renderNews();renderTop();renderMine();if(location.hash)route()});
 renderPick();renderMine();show(start);renderNews();renderTop();route();
 // Live refresh: when the site is served with a live.json beside it, fetch new scores and news every minute.
 const setUpd=()=>{const u=new Date(D.updated);document.getElementById('upd').textContent=isNaN(u)?'':'Updated '+dayFmt.format(u)+', '+timeFmt.format(u)};
