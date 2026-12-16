@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
       - name: Fetch scores
         run: |
-          python3 -I besfc/scripts/fetch_scores.py besfc/scores.new.json || true
+          python3 -I besfc/scripts/fetch_scores.py besfc/scores.new.json besfc/scores.json || true
           python3 -I besfc/scripts/accept_scores.py besfc/scores.new.json besfc/scores.json
       - name: Fetch news and build page
         env:

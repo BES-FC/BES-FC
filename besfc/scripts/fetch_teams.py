@@ -5,6 +5,7 @@ try: cache=json.load(open(d+"/teams.json"))
 except Exception: cache={}
 ids={}
 for l in json.load(open(d+"/scores.json"))["leagues"]:
+    if l.get("kind"): continue  # cups/Europe/national teams: club details and badges only for the five domestic leagues, to keep the page small
     for e in l["events"]:
         for k in ("idHomeTeam","idAwayTeam"):
             if e.get(k): ids[e[k]]=l["name"]
