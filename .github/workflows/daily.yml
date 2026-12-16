@@ -35,4 +35,4 @@ jobs:
           git add besfc/teams.json besfc/badges besfc/stadiums besfc/stadiums.json besfc/scores.json besfc/news.json
           git commit -m "Daily data refresh" || echo "nothing new"
           # main can move while this runs (a PR merged): rebase the data commit on top and retry instead of failing
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 10; done
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 10; done; exit 1
