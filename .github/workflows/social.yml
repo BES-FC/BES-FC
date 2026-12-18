@@ -1,0 +1,86 @@
+name: Social posts
+
+# Makes Instagram and TikTok posts from the site's scores and headlines, sends them to Publer
+# (as drafts or scheduled, see social/config.json) and updates the post queue page at /social/.
+# Setup steps: social/README.md
+
+on:
+  schedule:
+    - cron: "5 11 * * *"      # 06:05 ET: overnight results, the day's headlines, Thursday fixtures, Monday tables
+    - cron: "35 18 * * 6,0"   # 13:35 ET Sat/Sun: early European results
+    - cron: "35 23 * * *"     # 18:35 ET: the rest of the day's results
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "run = make posts now; list-accounts = show your Publer workspace and account IDs"
+        type: choice
+        options: [run, list-accounts]
+        default: run
+      mode:
+        description: "config = use social/config.json; or override for this run only"
+        type: choice
+        options: [config, preview, draft, schedule]
+        default: config
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PUBLER_API_KEY: ${{ secrets.PUBLER_API_KEY }}
+      PUBLER_WORKSPACE_ID: ${{ secrets.PUBLER_WORKSPACE_ID }}
+      PUBLER_INSTAGRAM_ID: ${{ secrets.PUBLER_INSTAGRAM_ID }}
+      PUBLER_TIKTOK_ID: ${{ secrets.PUBLER_TIKTOK_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: List Publer accounts
+        if: inputs.task == 'list-accounts'
+        run: python3 -I social/scripts/publer.py accounts
+
+      - name: Install headless browser
+        if: inputs.task != 'list-accounts'
+        run: |
+          pip install "playwright>=1.49,<2"
+          python -m playwright install --with-deps chromium
+
+      - name: Get the post queue
+        if: inputs.task != 'list-accounts'
+        run: |
+          mkdir -p _queue
+          if git ls-remote --exit-code --heads origin social-queue > /dev/null; then
+            git fetch -q --depth 1 origin social-queue
+            git archive FETCH_HEAD | tar -x -C _queue
+          fi
+
+      - name: Make posts
+        if: inputs.task != 'list-accounts'
+        env:
+          SOCIAL_MODE: ${{ inputs.mode }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 -I social/scripts/run.py --queue _queue
+
+      - name: Save the post queue
+        if: always() && inputs.task != 'list-accounts'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f _queue/index.html ] || exit 0
+          cd _queue
+          git init -q
+          git checkout -q -b social-queue
+          git config user.name "besfc-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Social post queue $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" social-queue

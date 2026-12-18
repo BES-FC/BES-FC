@@ -43,6 +43,15 @@ jobs:
           cp besfc/live.json _site/live.json
           cp besfc/stadiums/*.jpg _site/stadiums/ 2>/dev/null || true
           touch _site/.nojekyll
+      - name: Add the social post queue page
+        continue-on-error: true
+        run: |
+          if git ls-remote --exit-code --heads origin social-queue > /dev/null; then
+            git fetch -q --depth 1 origin social-queue
+            mkdir -p _site/social
+            git archive FETCH_HEAD | tar -x -C _site/social
+            rm -f _site/social/state.json
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
