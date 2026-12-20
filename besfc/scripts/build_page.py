@@ -33,7 +33,15 @@ try: stad={k:v for k,v in json.load(open(d+"/stadiums.json")).items() if v and k
 except Exception: stad={}
 sj=json.dumps(stad,ensure_ascii=False).replace("<","\\u003c")
 tj=json.dumps(teams).replace("<","\\u003c")
-open(d+"/besfc.html","w").write(tpl.replace("__LOGO__",logo).replace("__DATA__",data).replace("__TEAMS__",tj).replace("__NEWS__",nj).replace("__STAD__",sj))
+# BES FC articles (articles.json, committed to the repo): our own write-ups, shown in full on the site.
+# Keep the last 14 days, newest first, and only entries with an English title and body.
+try: arts=json.load(open(d+"/articles.json"))
+except Exception as ex: print("articles skipped",ex); arts=[]
+acut=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
+arts=[a for a in arts if isinstance(a,dict) and a.get("id") and (a.get("en") or {}).get("title") and isinstance((a.get("en") or {}).get("body"),list) and (a.get("ts") or "")>=acut]
+arts=sorted(arts,key=lambda a:a.get("ts") or "",reverse=True)[:60]
+aj=json.dumps(arts,ensure_ascii=False).replace("<","\\u003c")
+open(d+"/besfc.html","w").write(tpl.replace("__LOGO__",logo).replace("__DATA__",data).replace("__TEAMS__",tj).replace("__NEWS__",nj).replace("__STAD__",sj).replace("__ARTS__",aj))
 # live.json: what open pages fetch every minute to update scores and news without a reload
-json.dump({"updated":scores.get("updated"),"newsAt":scores.get("newsAt"),"leagues":scores.get("leagues",[]),"news":news},open(d+"/live.json","w"),ensure_ascii=False)
+json.dump({"updated":scores.get("updated"),"newsAt":scores.get("newsAt"),"leagues":scores.get("leagues",[]),"news":news,"arts":arts},open(d+"/live.json","w"),ensure_ascii=False)
 print("ok")
