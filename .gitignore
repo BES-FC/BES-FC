@@ -3,3 +3,5 @@ besfc/live.json
 besfc/scores.new.json
 _site/
 __pycache__/
+_queue/
+social/_queue/

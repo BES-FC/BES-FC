@@ -1,0 +1,33 @@
+{
+  "mode": "preview",
+  "timezone": "America/Toronto",
+  "tz_label": "ET",
+  "live_url": "https://bes-fc.github.io/BES-FC/live.json",
+  "site_label": "bes-fc.github.io/BES-FC",
+  "handle": "",
+  "leagues": ["Premier League", "La Liga", "Bundesliga", "Serie A", "MLS"],
+  "posts": {
+    "results":   {"enabled": true, "lookback_hours": 48, "hold_hours": 4, "rows_per_slide": 5},
+    "fixtures":  {"enabled": true, "weekday": "Thu", "days_ahead": 5, "rows_per_slide": 8},
+    "tables":    {"enabled": true, "weekday": "Mon"},
+    "headlines": {"enabled": true, "count": 5, "lookback_hours": 24, "languages": ["en"]},
+    "rumours":   {"enabled": false, "count": 4, "lookback_hours": 24, "languages": ["en"]}
+  },
+  "max_posts_per_run": 6,
+  "first_post_delay_minutes": 20,
+  "spacing_minutes": 60,
+  "use_badges": true,
+  "instagram": {"enabled": true},
+  "tiktok": {"enabled": true, "privacy": "PUBLIC_TO_EVERYONE", "allow_comments": true, "auto_add_music": true},
+  "ai": {"enabled": true, "model": "claude-haiku-5-5"},
+  "hashtags": {
+    "_all": ["#football", "#BESFC"],
+    "Premier League": ["#PremierLeague", "#EPL"],
+    "La Liga": ["#LaLiga"],
+    "Bundesliga": ["#Bundesliga"],
+    "Serie A": ["#SerieA"],
+    "MLS": ["#MLS"],
+    "_headlines": ["#FootballNews"]
+  },
+  "queue_days": 3
+}
